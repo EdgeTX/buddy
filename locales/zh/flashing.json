@@ -128,6 +128,7 @@
   "Rebooting": "正在重启",
   "Rebooting into bootloader": "正在重启以进入引导程序",
   "Refresh": "刷新",
+  "Release notes couldn't be loaded from GitHub.": "Release notes couldn't be loaded from GitHub.",
   "Remove": "移除",
   "Remove existing bootloader": "移除现有引导程序",
   "Remove existing firmware": "移除现有固件",

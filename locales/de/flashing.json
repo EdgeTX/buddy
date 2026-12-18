@@ -128,6 +128,7 @@
   "Rebooting": "Rebooting",
   "Rebooting into bootloader": "Rebooting into bootloader",
   "Refresh": "Aktualisiere",
+  "Release notes couldn't be loaded from GitHub.": "Release notes couldn't be loaded from GitHub.",
   "Remove": "Entferne",
   "Remove existing bootloader": "Remove existing bootloader",
   "Remove existing firmware": "Vorhandene Firmware entfernen",
