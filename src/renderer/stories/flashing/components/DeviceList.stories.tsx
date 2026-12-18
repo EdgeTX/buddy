@@ -1,7 +1,7 @@
 import React from "react";
 import DeviceList from "renderer/components/devices/DeviceList";
 import { exampleDevices } from "test-utils/data";
-import { action } from "@storybook/addon-actions";
+import { action } from "storybook/actions";
 
 export default {
   title: "Flashing/components/DeviceList",
