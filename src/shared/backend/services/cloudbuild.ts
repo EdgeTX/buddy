@@ -2,7 +2,7 @@ import ky from "ky";
 import { JobStatus } from "shared/backend/types";
 import { delay } from "shared/tools";
 
-type Release = {
+export type Release = {
   sha: string;
   exclude_targets?: string[];
   // flag name -> values not supported by this release

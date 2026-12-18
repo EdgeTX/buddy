@@ -128,6 +128,7 @@
   "Rebooting": "Bootar om",
   "Rebooting into bootloader": "Bootar om till bootloader",
   "Refresh": "Uppdatera",
+  "Release notes couldn't be loaded from GitHub.": "Release notes couldn't be loaded from GitHub.",
   "Remove": "Ta bort",
   "Remove existing bootloader": "Ta bort befintlig bootloader",
   "Remove existing firmware": "Ta bort befintlig firmware",
