@@ -85,7 +85,6 @@ exports[`<DeviceSummary /> > should show details about the given device 1`] = `
       </div>
     </div>
   </div>
-  )
 </DocumentFragment>
 `;
 
@@ -141,5 +140,5 @@ exports[`<DeviceSummary /> > should show loading skeleton before displaying devi
         </div>
       </div>
     </div>
-    )"
+  </DocumentFragment>"
 `;

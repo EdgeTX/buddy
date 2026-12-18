@@ -60,15 +60,7 @@ describe("<DeviceList />", () => {
             <div
               class="ant-spin-nested-loading"
             >
-              <div
-      @@ -77,7 +77,6 @@
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-      -   )
-        </DocumentFragment>"
+              <div"
     `);
   });
 });
