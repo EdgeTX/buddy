@@ -47,6 +47,13 @@ export const electronTest = baseTest.extend<
   },
 
   page: async ({ electronApp }, run) => {
-    await run(await electronApp.firstWindow());
+    const page = await electronApp.firstWindow();
+    // firstWindow() resolves as soon as the window exists, which can be
+    // before loadFile()/loadURL() has navigated it from its initial blank
+    // document to index.html. Testing-library captures the document once,
+    // so a query that lands on the blank document fails with "Execution
+    // context was destroyed" when the navigation commits.
+    await page.waitForURL(/\/index\.html/);
+    await run(page);
   },
 });
