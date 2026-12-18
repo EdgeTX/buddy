@@ -7,7 +7,7 @@ import i18n from "./i18n";
 export const render = (children: React.ReactNode) => {
   const result = origRender(
     <I18nextProvider i18n={i18n}>
-      <AntProvider>{children}</AntProvider>)
+      <AntProvider>{children}</AntProvider>
     </I18nextProvider>
   );
   return {

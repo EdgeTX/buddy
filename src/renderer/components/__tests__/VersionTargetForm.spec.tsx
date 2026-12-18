@@ -216,15 +216,7 @@ describe("<VersionTargetForm />", () => {
                       </div>
                       <span
                         aria-hidden="true"
-                        class="ant-select-arrow"
-      @@ -209,7 +209,6 @@
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>
-      -   )
-        </DocumentFragment>"
+                        class="ant-select-arrow""
     `);
   });
 
@@ -266,15 +258,7 @@ describe("<VersionTargetForm />", () => {
                       </div>
                       <span
                         aria-hidden="true"
-                        class="ant-select-arrow"
-      @@ -208,7 +208,6 @@
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>
-      -   )
-        </DocumentFragment>"
+                        class="ant-select-arrow""
     `);
   });
 });
