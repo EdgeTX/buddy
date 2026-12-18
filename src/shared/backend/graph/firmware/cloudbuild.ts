@@ -1,8 +1,29 @@
 import { GraphQLError } from "graphql";
+import semver from "semver";
 import config from "shared/backend/config";
+import type { Release as CloudRelease } from "shared/backend/services/cloudbuild";
 import { createBuilder } from "shared/backend/utils/builder";
 
 const builder = createBuilder();
+
+// Without GitHub's prerelease flag, treat rolling builds (e.g. "nightly") and
+// semver prereleases (e.g. "v3.0.0-rc1") as prereleases.
+const isPrereleaseTag = (tag: string): boolean =>
+  !semver.valid(tag) || semver.prerelease(tag) !== null;
+
+const cloudReleaseFields = (
+  cloudRelease: CloudRelease
+): {
+  sha: string;
+  excludeTargets: string[];
+  excludeFlags: { name: string; values: string[] }[];
+} => ({
+  sha: cloudRelease.sha,
+  excludeTargets: cloudRelease.exclude_targets ?? [],
+  excludeFlags: Object.entries(cloudRelease.exclude_flags ?? {}).map(
+    ([name, values]) => ({ name, values })
+  ),
+});
 
 // Targets data
 
@@ -28,7 +49,7 @@ const Release = builder.simpleObject("Release", {
     id: t.string(),
     name: t.string(),
     description: t.string({ nullable: true }),
-    timestamp: t.string(),
+    timestamp: t.string({ nullable: true }),
     excludeTargets: t.stringList(),
     excludeFlags: t.field({ type: [ExcludedFlag] }),
     sha: t.string(),
@@ -96,34 +117,43 @@ builder.queryType({
     cloudTargets: t.field({
       type: CloudTargets,
       resolve: async (_, __, { cloudbuild, github }) => {
+        // GitHub only adds release metadata and can be rate limited, so on
+        // failure fall back to cloudbuild's releases instead of failing.
         const [cloudTargets, githubReleases] = await Promise.all([
           cloudbuild.fetchTargets(),
           github("GET /repos/{owner}/{repo}/releases", {
             owner: config.github.organization,
             repo: config.github.repos.firmware,
-          }),
+          }).then(
+            (response) => response.data,
+            () => undefined
+          ),
         ]);
-        const firmwaresReleases = new Set(Object.keys(cloudTargets.releases));
 
-        // product of github releases and firmwares releases
-        const releases = githubReleases.data
-          .filter((release) => firmwaresReleases.has(release.tag_name))
-          .map((release) => {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            const cloudRelease = cloudTargets.releases[release.tag_name]!;
-            return {
-              id: release.tag_name,
-              name: release.name ?? release.tag_name,
-              description: release.body_text,
-              isPrerelease: release.prerelease,
-              timestamp: release.published_at ?? release.created_at,
-              sha: cloudRelease.sha,
-              excludeTargets: cloudRelease.exclude_targets ?? [],
-              excludeFlags: Object.entries(
-                cloudRelease.exclude_flags ?? {}
-              ).map(([name, values]) => ({ name, values })),
-            };
-          });
+        const releases = githubReleases
+          ? // product of github releases and firmwares releases
+            githubReleases.flatMap((release) => {
+              const cloudRelease = cloudTargets.releases[release.tag_name];
+              if (!cloudRelease) return [];
+              return [
+                {
+                  id: release.tag_name,
+                  name: release.name ?? release.tag_name,
+                  description: release.body_text,
+                  isPrerelease: release.prerelease,
+                  timestamp: release.published_at ?? release.created_at,
+                  ...cloudReleaseFields(cloudRelease),
+                },
+              ];
+            })
+          : Object.entries(cloudTargets.releases).map(([id, cloudRelease]) => ({
+              id,
+              name: id,
+              description: null,
+              isPrerelease: isPrereleaseTag(id),
+              timestamp: null,
+              ...cloudReleaseFields(cloudRelease),
+            }));
 
         const targets = Object.entries(cloudTargets.targets).map(
           ([id, target]) => ({

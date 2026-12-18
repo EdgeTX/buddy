@@ -330,6 +330,84 @@ describe("Cloudbuild Query", () => {
         },
       });
     });
+
+    it("should fall back to cloudbuild releases when github is unavailable", async () => {
+      nock("https://cloudbuild.edgetx.org")
+        .get("/api/targets")
+        .reply(200, {
+          releases: {
+            nightly: { sha: "000" },
+            "v3.0.0-rc1": { sha: "300" },
+            "v2.12.5": {
+              sha: "211",
+              exclude_targets: ["x7access"],
+              exclude_flags: { language: ["AR"] },
+            },
+          },
+          flags: {},
+          tags: {},
+          targets: {},
+        });
+      nock("https://api.github.com")
+        .get("/repos/EdgeTX/edgetx/releases")
+        .query(true)
+        .reply(403, { message: "API rate limit exceeded" });
+
+      const { data, errors } = await backend.query({
+        query: gql`
+          query {
+            cloudTargets {
+              releases {
+                id
+                name
+                description
+                isPrerelease
+                timestamp
+                excludeTargets
+                excludeFlags {
+                  name
+                  values
+                }
+              }
+            }
+          }
+        `,
+      });
+      expect(errors).toBeFalsy();
+      expect(data).toEqual({
+        cloudTargets: {
+          releases: [
+            {
+              id: "nightly",
+              name: "nightly",
+              description: null,
+              isPrerelease: true,
+              timestamp: null,
+              excludeTargets: [],
+              excludeFlags: [],
+            },
+            {
+              id: "v3.0.0-rc1",
+              name: "v3.0.0-rc1",
+              description: null,
+              isPrerelease: true,
+              timestamp: null,
+              excludeTargets: [],
+              excludeFlags: [],
+            },
+            {
+              id: "v2.12.5",
+              name: "v2.12.5",
+              description: null,
+              isPrerelease: false,
+              timestamp: null,
+              excludeTargets: ["x7access"],
+              excludeFlags: [{ name: "language", values: ["AR"] }],
+            },
+          ],
+        },
+      });
+    });
   });
 
   describe("cloudbuildFirmwareStatus", () => {
