@@ -26,7 +26,9 @@ module.exports = (_, { mode }) => ({
     ignored: ["build/**/*"],
   },
   externals: {
-    "node-fetch": {},
+    // @octokit/request imports node-fetch as a fallback, but we always pass
+    // our own fetch (ky), so stub it with an empty object.
+    "node-fetch": "var {}",
     got: "commonjs got",
     "get-stream": "commonjs get-stream",
     "supports-color": "commonjs supports-color",

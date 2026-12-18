@@ -756,11 +756,12 @@ export const createBackupFromDirectory = async (
       throw new Error("No models found to backup");
     }
 
-    // Create ZIP file
+    // Create ZIP file. fflate's typings use Uint8Array<ArrayBuffer>, which
+    // TypeScript < 5.7 resolves to any; drop the assertion once TS is updated.
     const zipped = fflate.zipSync(files, {
       level: 6,
       mtime: new Date(),
-    });
+    }) as Uint8Array;
 
     return Buffer.from(zipped);
   } catch (error) {
