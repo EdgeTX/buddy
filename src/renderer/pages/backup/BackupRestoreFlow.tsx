@@ -286,11 +286,12 @@ const BackupRestoreFlow: React.FC = () => {
       files[`MODELS/${model.fileName}.yml`] = buffer;
     });
 
-    // Create ZIP file
+    // Create ZIP file. fflate's typings use Uint8Array<ArrayBuffer>, which
+    // TypeScript < 5.7 resolves to any; drop the assertion once TS is updated.
     const zipped = zipSync(files, {
       level: 6,
       mtime: new Date(),
-    });
+    }) as Uint8Array;
 
     // Convert to base64
     const base64 = btoa(String.fromCharCode(...zipped));
@@ -334,11 +335,11 @@ const BackupRestoreFlow: React.FC = () => {
         files[`MODELS/${model.fileName}.yml`] = buffer;
       });
 
-      // Create ZIP file
+      // Create ZIP file (assertion: see createTemporaryBackupFromModels)
       const zipped = zipSync(files, {
         level: 6,
         mtime: new Date(),
-      });
+      }) as Uint8Array;
 
       // Convert to base64
       const base64 = btoa(String.fromCharCode(...zipped));
