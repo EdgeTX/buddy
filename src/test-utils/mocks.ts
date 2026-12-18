@@ -491,6 +491,15 @@ export const flashJobQuery = (
             download {
               ...FlashJobStageData
             }
+            eraseBL {
+              ...FlashJobStageData
+            }
+            flashBL {
+              ...FlashJobStageData
+            }
+            reboot {
+              ...FlashJobStageData
+            }
             erase {
               ...FlashJobStageData
             }
@@ -506,6 +515,10 @@ export const flashJobQuery = (
         completed
         progress
         error
+        status {
+          jobStatus
+          startedAt
+        }
       }
     `,
     variables: {
@@ -526,25 +539,41 @@ export const flashJobQuery = (
         },
         stages: {
           connect: {
+            __typename: "FlashStage",
             started: true,
             progress: 0,
             completed: true,
+            error: null,
+            status: null,
           },
+          build: null,
           download: {
+            __typename: "FlashStage",
             started: true,
             progress: 100,
             completed: true,
+            error: null,
+            status: null,
           },
+          // Bootloader stages only run when flashing a bootloader
+          eraseBL: null,
+          flashBL: null,
+          reboot: null,
           erase: {
+            __typename: "FlashStage",
             started: true,
             progress: 70.2,
             error: error ? "Some error" : null,
             completed: completed ?? false,
+            status: null,
           },
           flash: {
+            __typename: "FlashStage",
             started: completed ?? false,
             progress: 0,
             completed: completed ?? false,
+            error: null,
+            status: null,
           },
         },
       },

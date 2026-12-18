@@ -16,7 +16,11 @@ export default {
 };
 
 export const withReleaseFirmware: React.FC = () => (
-  <MemoryRouter initialEntries={["/?version=v2.5.0&target=nv-14&deviceId=1"]}>
+  <MemoryRouter
+    initialEntries={[
+      "/?source=releases&version=v2.5.0&target=nv-14&deviceId=1",
+    ]}
+  >
     <MockedProvider mocks={[firmwareReleaseInfoQuery(), deviceQuery()]}>
       <OverviewStep />
     </MockedProvider>
@@ -26,7 +30,7 @@ export const withReleaseFirmware: React.FC = () => (
 export const withPrBuildFirmware: React.FC = () => (
   <MemoryRouter
     initialEntries={[
-      `/?version=${encodePrVersion({
+      `/?source=pr&version=${encodePrVersion({
         prId: examplePrs[0]?.id,
         commitId: examplePrs[0]?.headCommitId,
       })!}&target=nv-14&deviceId=1`,

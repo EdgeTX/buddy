@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import FirmwareUploadArea from "renderer/pages/flash/steps/firmware/FirmwareUploadArea";
-import { action } from "@storybook/addon-actions";
+import { action } from "storybook/actions";
 
 export default {
   title: "Flashing/wizard/steps/Firmware Selection/FirmwareUploadArea",
