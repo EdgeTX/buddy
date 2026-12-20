@@ -106,7 +106,7 @@
   "scripts": {
     "start": "yarn compile:main && yarn start:renderer",
     "start:mocked": "yarn compile:main && MOCKED=true yarn start:renderer",
-    "start:renderer": "webpack-dev-server --hot --mode development --config webpack/renderer.config.js",
+    "start:renderer": "webpack serve --mode development --config webpack/renderer.config.js",
     "start:web": "WEB_ONLY=true yarn start:renderer",
     "start:cors": "node cors.js",
     "e2e:web": "playwright test --config=e2e/config/default.config.ts",
@@ -230,8 +230,8 @@
     "vitest": "^4.0.18",
     "webpack": "^5.91.0",
     "webpack-bundle-analyzer": "^4.10.1",
-    "webpack-cli": "^4.10.0",
-    "webpack-dev-server": "^4.15.2",
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.4.1",
     "webpackbar": "^7.0.0"
   },
   "resolutions": {

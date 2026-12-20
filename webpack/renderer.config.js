@@ -154,8 +154,9 @@ module.exports = (_, { mode }) => ({
   devtool: "source-map",
   devServer: {
     port: 8081,
+    hot: true,
     open: true,
-    onAfterSetupMiddleware() {
+    setupMiddlewares(middlewares) {
       if (!process.env.WEB_ONLY) {
         spawn("electron", ["./build/main/main.js"], {
           shell: true,
@@ -169,6 +170,7 @@ module.exports = (_, { mode }) => ({
           // eslint-disable-next-line no-console
           .on("error", (spawnError) => console.error(spawnError));
       }
+      return middlewares;
     },
   },
 });
