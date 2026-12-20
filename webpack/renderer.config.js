@@ -2,7 +2,6 @@ require("dotenv").config();
 const { TsconfigPathsPlugin } = require("tsconfig-paths-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const ForkTsCheckerWebpackPlugin = require("fork-ts-checker-webpack-plugin");
-const openBrowser = require("react-dev-utils/openBrowser");
 const { BundleAnalyzerPlugin } = require("webpack-bundle-analyzer");
 const { ESBuildMinifyPlugin } = require("esbuild-loader");
 const WebpackBar = require("webpackbar");
@@ -18,10 +17,7 @@ const HTMLInlineCSSWebpackPlugin =
 module.exports = (_, { mode }) => ({
   target: "es2020",
   mode: mode || "development",
-  entry: [
-    ...(mode !== "production" ? ["react-dev-utils/webpackHotDevClient"] : []),
-    "./src/renderer/index.tsx",
-  ],
+  entry: ["./src/renderer/index.tsx"],
   watchOptions: {
     ignored: ["build/**/*"],
   },
@@ -178,8 +174,8 @@ module.exports = (_, { mode }) => ({
   devtool: "source-map",
   devServer: {
     port: 8081,
+    open: true,
     onAfterSetupMiddleware() {
-      openBrowser("http://localhost:8081");
       if (!process.env.WEB_ONLY) {
         spawn("electron", ["./build/main/main.js"], {
           shell: true,
