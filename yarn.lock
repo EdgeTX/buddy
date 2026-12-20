@@ -8077,16 +8077,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cors-anywhere@npm:^0.4.4":
-  version: 0.4.4
-  resolution: "cors-anywhere@npm:0.4.4"
-  dependencies:
-    http-proxy: "npm:1.11.1"
-    proxy-from-env: "npm:0.0.1"
-  checksum: 10c0/71cfc61c6c50521993c3c1b2086c52359a6c161c12fffb4c24f14864f4ea1d9fbad6f25e677d7e5dadfb77db894cbc09850ff88b45c1d66a5e81fe77a06e6e5c
-  languageName: node
-  linkType: hard
-
 "cosmiconfig@npm:^6.0.0":
   version: 6.0.0
   resolution: "cosmiconfig@npm:6.0.0"
@@ -8956,7 +8946,6 @@ __metadata:
     clipboardy: "npm:2.3.0"
     confusing-browser-globals: "npm:^1.0.11"
     copy-text-to-clipboard: "npm:^3.2.0"
-    cors-anywhere: "npm:^0.4.4"
     css-loader: "npm:^6.5.1"
     debounce: "npm:^2"
     detect-browser: "npm:^5.3.0"
@@ -9972,13 +9961,6 @@ __metadata:
   version: 1.8.1
   resolution: "etag@npm:1.8.1"
   checksum: 10c0/12be11ef62fb9817314d790089a0a49fae4e1b50594135dcb8076312b7d7e470884b5100d249b28c18581b7fd52f8b485689ffae22a11ed9ec17377a33a08f84
-  languageName: node
-  linkType: hard
-
-"eventemitter3@npm:1.x.x":
-  version: 1.2.0
-  resolution: "eventemitter3@npm:1.2.0"
-  checksum: 10c0/8fb54d4b00d87d0d43fe9bfd4f07bb27702a8f9f23cfa3ac854470b6e23d2868501198a74494c54a8585f8d99e0ef7f63ff926623883c13b4f93e585184867a5
   languageName: node
   linkType: hard
 
@@ -11385,16 +11367,6 @@ __metadata:
     is-plain-obj: "npm:^4.1.0"
     micromatch: "npm:^4.0.8"
   checksum: 10c0/184863919445103caa6e5202570d780350ebb17c7f3a9b9adf1d3fe11a319bb51ce61ecbb6ccafb67927e4af635ca4f8161f44eb4592462455ca60376302b1c1
-  languageName: node
-  linkType: hard
-
-"http-proxy@npm:1.11.1":
-  version: 1.11.1
-  resolution: "http-proxy@npm:1.11.1"
-  dependencies:
-    eventemitter3: "npm:1.x.x"
-    requires-port: "npm:0.x.x"
-  checksum: 10c0/800487c1550af0e793be008cff3a05be9628fb99a00d3d4bc6b3b78832cba25641cde210033c835045cee916bcf90831cd0e99d9524b2a2bcb868cf62304e4c8
   languageName: node
   linkType: hard
 
@@ -15198,13 +15170,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"proxy-from-env@npm:0.0.1":
-  version: 0.0.1
-  resolution: "proxy-from-env@npm:0.0.1"
-  checksum: 10c0/4c5ab952df0b13a3aae98c40cbe90acecdb6a7193905481ae48d6481330370f8af3bec52b44a6f6f0724a5e4b5a426b1f04c84112fc9f48b75cbc201d608dd1e
-  languageName: node
-  linkType: hard
-
 "psl@npm:^1.1.33":
   version: 1.8.0
   resolution: "psl@npm:1.8.0"
@@ -16236,13 +16201,6 @@ __metadata:
   version: 2.0.0
   resolution: "require-main-filename@npm:2.0.0"
   checksum: 10c0/db91467d9ead311b4111cbd73a4e67fa7820daed2989a32f7023785a2659008c6d119752d9c4ac011ae07e537eb86523adff99804c5fdb39cd3a017f9b401bb6
-  languageName: node
-  linkType: hard
-
-"requires-port@npm:0.x.x":
-  version: 0.0.1
-  resolution: "requires-port@npm:0.0.1"
-  checksum: 10c0/3f727440d2d1b370e73a1286fa0aadbbc21777601aebf6ea79b205821cbe194c4c4cff1accd1491de5284a27bd562e38fa38fe078f34dec253f43c5a872fe3ec
   languageName: node
   linkType: hard
 
