@@ -1,5 +1,18 @@
+diff --git a/binding.gyp b/binding.gyp
+index 396edfab92b70bdba325f3f7efc0e13e2d81413d..dec1a307a0ee115970e295d95c75f6bccfbfa2c0 100644
+--- a/binding.gyp
++++ b/binding.gyp
+@@ -41,7 +41,7 @@
+       ],
+       'include_dirs+': [
+         'src/',
+-        "<!@(node -p \"require('node-addon-api').include\")"
++        "<!(node -p \"require('node-addon-api').include_dir\")"
+       ],
+       'conditions' : [
+           ['use_system_libusb=="false" and OS!="freebsd"', {
 diff --git a/dist/usb/bindings.js b/dist/usb/bindings.js
-index a6b905ceb6526c004732dd6f031afe7e53989bde..4e5ddd1d57562676baa1dd22275705357f50368b 100644
+index a6b905ceb6526c004732dd6f031afe7e53989bde..a230902ef3bd614121ab3e2fc1156d13eea8afa5 100644
 --- a/dist/usb/bindings.js
 +++ b/dist/usb/bindings.js
 @@ -3,8 +3,7 @@
@@ -12,3 +25,4 @@ index a6b905ceb6526c004732dd6f031afe7e53989bde..4e5ddd1d57562676baa1dd2227570535
 +const usb = require('node-gyp-build')(__dirname + '/../..');
  module.exports = usb;
  //# sourceMappingURL=bindings.js.map
+\ No newline at end of file
