@@ -72,26 +72,6 @@ module.exports = (_, { mode }) => ({
         },
       },
       {
-        test: /\.svg$/,
-        use: [
-          {
-            loader: "react-svg-loader",
-            options: {
-              svgo: {
-                plugins: [
-                  {
-                    removeViewBox: false,
-                  },
-                  {
-                    cleanupIDs: false,
-                  },
-                ],
-              },
-            },
-          },
-        ],
-      },
-      {
         test: /\.(png|jpg|jpeg|gif|webp)$/i,
         type: "asset/inline",
       },
