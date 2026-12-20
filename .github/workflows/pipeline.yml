@@ -289,8 +289,13 @@ jobs:
 
   preview-web:
     needs: [compile, storybook]
-    # Only run for PRs from branches within the same repository, not forks
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    # Only run for PRs from branches within the same repository, not forks.
+    # Skip Dependabot PRs too: they don't get the repo's Actions secrets, so
+    # the Cloudflare deploy has no API token and always fails.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-22.04
     permissions:
       contents: read

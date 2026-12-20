@@ -10,8 +10,7 @@ import {
   Switch,
 } from "antd";
 import React, { useState } from "react";
-import { useMutation, useQuery, useLazyQuery } from "@apollo/client";
-import { gql } from "graphql-tag";
+import { gql, useMutation, useQuery, useLazyQuery } from "@apollo/client";
 import useQueryParams from "renderer/hooks/useQueryParams";
 import environment from "shared/environment";
 import { getMaxModels, modelSlotName } from "shared/firmware-constants";
@@ -133,7 +132,7 @@ const BackupRestoreFlow: React.FC = () => {
           backupContent
         }
       }
-    `) as import("@apollo/client").DocumentNode
+    `)
   );
 
   const { data } = useQuery(
