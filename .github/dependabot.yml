@@ -3,8 +3,8 @@ version: 2
 # Mirrors EdgeTX/cloudbuild. Version updates run monthly. Security updates
 # arrive whenever an advisory is published, regardless of schedule. Each
 # kind is grouped, so one lockfile change replaces a pile of conflicting PRs.
-# Major npm updates outside the lockstep groups still open one PR each,
-# since they usually need work.
+# Major npm updates outside the lockstep groups open one PR each, since they
+# usually need work (currently held back; see the temporary ignore below).
 #
 # The ignore list mirrors the "Hard constraints" in the maintenance project
 # README (EdgeTX org project #14). Drop an entry when the item that lifts
@@ -44,6 +44,12 @@ updates:
         update-types: [minor, patch]
         patterns: ["*"]
     ignore:
+      # TEMPORARY: no major updates until the Phase 4 framework upgrades
+      # (React 18, TS 5 + ESLint flat config, antd, Apollo, Vite) land. Most
+      # current majors can't pass before then. Remove this entry when they
+      # have (tracked on project #14).
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
       # Patched via `resolutions` against exact versions: a bump needs the
       # patch re-created, or the install fails.
       - dependency-name: usb
