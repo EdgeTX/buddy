@@ -6,6 +6,7 @@ import * as sdcardAssets from "./services/sdcardAssets";
 import * as sdcardJobs from "./services/sdcardJobs";
 import * as flashJobs from "./services/flashJobs";
 import * as cloudbuild from "./services/cloudbuild";
+import * as folderSync from "./services/folderSync";
 
 import { FileSystemApi, UsbApi } from "./types";
 
@@ -20,6 +21,7 @@ export type Context = {
   sdcardJobs: typeof sdcardJobs;
   flashJobs: typeof flashJobs;
   cloudbuild: typeof cloudbuild;
+  folderSync: typeof folderSync;
 };
 
 export const createContext =
@@ -38,5 +40,6 @@ export const createContext =
     flashJobs,
     sdcardJobs,
     cloudbuild,
+    folderSync,
     ...extras,
   });
