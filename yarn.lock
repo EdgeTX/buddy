@@ -19653,13 +19653,13 @@ __metadata:
 
 "usb@patch:usb@npm:2.12.1#.yarn/patches/usb-npm-2.12.1-056481202c::locator=edgetx-buddy%40workspace%3A.":
   version: 2.12.1
-  resolution: "usb@patch:usb@npm%3A2.12.1#.yarn/patches/usb-npm-2.12.1-056481202c::version=2.12.1&hash=340a73&locator=edgetx-buddy%40workspace%3A."
+  resolution: "usb@patch:usb@npm%3A2.12.1#.yarn/patches/usb-npm-2.12.1-056481202c::version=2.12.1&hash=30be30&locator=edgetx-buddy%40workspace%3A."
   dependencies:
     "@types/w3c-web-usb": "npm:^1.0.6"
     node-addon-api: "npm:^7.0.0"
     node-gyp: "npm:latest"
     node-gyp-build: "npm:^4.5.0"
-  checksum: 10c0/b591995cedd8f3c7e9d7ec1816114b3f126400b77054bfc7b6cf4a3347434a280dcb7ed0b9c56f724028303233fe4e6ce49b76f5a41014183dce4c250886a50e
+  checksum: 10c0/11cec576d74cfacbc1bab143701d495b923d945725c64a796aeeb1a4163b20324c82794af8eb5689067dd83ddef8df3d4e8ebf90cc6d3f6e892e3800fed8ad69
   languageName: node
   linkType: hard
 
