@@ -1,0 +1,98 @@
+version: 2
+
+# Mirrors EdgeTX/cloudbuild. Version updates run monthly. Security updates
+# arrive whenever an advisory is published, regardless of schedule. Each
+# kind is grouped, so one lockfile change replaces a pile of conflicting PRs.
+# Major npm updates outside the lockstep groups open one PR each, since they
+# usually need work (currently held back; see the temporary ignore below).
+#
+# The ignore list mirrors the "Hard constraints" in the maintenance project
+# README (EdgeTX org project #14). Drop an entry when the item that lifts
+# that constraint lands.
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      # Lockstep groups: these packages release together and must move
+      # together, majors included. They are listed before npm-minor-patch
+      # because the first matching group wins.
+      storybook:
+        applies-to: version-updates
+        patterns:
+          - storybook
+          - "@storybook/*"
+      vitest:
+        applies-to: version-updates
+        patterns:
+          - vitest
+          - "@vitest/*"
+      typescript-eslint:
+        applies-to: version-updates
+        patterns:
+          - "@typescript-eslint/*"
+      npm-minor-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+        patterns: ["*"]
+    ignore:
+      # TEMPORARY: no major updates until the Phase 4 framework upgrades
+      # (React 18, TS 5 + ESLint flat config, antd, Apollo, Vite) land. Most
+      # current majors can't pass before then. Remove this entry when they
+      # have (tracked on project #14).
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Patched via `resolutions` against exact versions: a bump needs the
+      # patch re-created, or the install fails.
+      - dependency-name: usb
+      - dependency-name: graphql
+      - dependency-name: snapshot-diff
+      # The codegen / graphql-tools stack breaks postinstall codegen even on
+      # in-range bumps; it has its own item (client-preset migration).
+      - dependency-name: "@graphql-codegen/*"
+      - dependency-name: "@graphql-tools/*"
+      # Playwright is pinned at 1.29.1 (via `resolutions`) together with
+      # @playwright-testing-library; its upgrade is its own item.
+      - dependency-name: playwright
+      - dependency-name: "@playwright/test"
+      - dependency-name: "@playwright-testing-library/test"
+      # React 17 and TypeScript 4.9.5 stay until their own items.
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+      # CI and the app run on Node 24.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Storybook is capped at 10.6.x (webpack5 builder); 11 needs React 18
+      # and TS 5.9.
+      - dependency-name: storybook
+        versions: [">=10.7.0"]
+      - dependency-name: "@storybook/*"
+        versions: [">=10.7.0"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
