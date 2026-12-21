@@ -10,7 +10,8 @@ import {
   Switch,
 } from "antd";
 import React, { useState } from "react";
-import { gql, useMutation, useQuery, useLazyQuery } from "@apollo/client";
+import { useMutation, useQuery, useLazyQuery } from "@apollo/client";
+import { gql } from "renderer/__generated__/gql";
 import useQueryParams from "renderer/hooks/useQueryParams";
 import environment from "shared/environment";
 import { getMaxModels, modelSlotName } from "shared/firmware-constants";
