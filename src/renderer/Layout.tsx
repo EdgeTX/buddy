@@ -6,6 +6,7 @@ import styled from "styled-components";
 import { ArrowRightOutlined, GithubOutlined } from "@ant-design/icons";
 import { Trans, useTranslation } from "react-i18next";
 import EdgeTxIcon from "./assets/logo.webp";
+import AppVersion from "./components/AppVersion";
 import WindowsNav from "./components/WindowsNav";
 import useIsMobile from "./hooks/useIsMobile";
 import { useSettings } from "./settings";
@@ -48,6 +49,7 @@ const FooterElements = styled.div`
 
   @media screen and (max-width: 800px) {
     justify-content: center;
+    gap: 16px;
   }
 `;
 
@@ -129,7 +131,7 @@ export const BaseLayout: React.FC<{
       <Footer
         style={{
           padding: "8px",
-          height: "38px",
+          minHeight: "38px",
           backgroundColor: "#e6f7ff",
           position: "sticky",
           bottom: 0,
@@ -235,6 +237,7 @@ const AppLayout: React.FC<Props> = ({
               </Trans>
             </div>
           )}
+          <AppVersion />
           <div>
             <Trans t={t}>
               Donate and support EdgeTX development{" "}
