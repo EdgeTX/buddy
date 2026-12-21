@@ -5,7 +5,11 @@ export const directorySnapshot = (path: string): string => {
   tree.name = ".";
 
   const treeString = JSON.stringify(tree, undefined, 2);
-  return treeString.replaceAll(path, ".");
+  // normalizePath turns the tree's paths into forward slashes, so on Windows
+  // the root also has to be replaced in that form ("C:/…" rather than "C:\…").
+  return treeString
+    .replaceAll(path.replaceAll("\\", "/"), ".")
+    .replaceAll(path, ".");
 };
 
 export const waitForStageCompleted = async <
