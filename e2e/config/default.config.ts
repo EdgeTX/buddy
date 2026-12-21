@@ -87,7 +87,12 @@ for (const browserName of browserNames) {
       video: video ? "on" : undefined,
       launchOptions: {
         executablePath,
-        devtools,
+        // Playwright dropped the `devtools` launch option; this is the
+        // Chromium equivalent.
+        args:
+          devtools && browserName === "chromium"
+            ? ["--auto-open-devtools-for-tabs"]
+            : undefined,
       },
       trace: trace ? "on" : undefined,
     },

@@ -1,165 +1,130 @@
 import { test, expect } from "../pageTest";
 
-test.beforeEach(async ({ queries, page }) => {
-  await (
-    await queries.findByText("Radio firmware", undefined, { timeout: 10000 })
-  ).click();
+test.beforeEach(async ({ page }) => {
+  await page
+    .getByText("Radio firmware", { exact: true })
+    .click({ timeout: 10000 });
   await page.click('.ant-tabs-tab:has-text("GitHub")');
 });
 
 test.describe.parallel("Flashing", () => {
-  test("Flash v2.10.6 firmware", async ({ queries, browserName, page }) => {
+  test("Flash v2.10.6 firmware", async ({ browserName, page }) => {
     test.skip(browserName !== "chromium");
     // First page
-    await (await queries.findByLabelText("Firmware version")).press("Enter");
+    await page.getByLabel("Firmware version", { exact: true }).press("Enter");
     await page
       .locator(".ant-select-item-option[title='EdgeTX \"Centurion\" v2.10.6']")
       .click();
 
-    const radioSelector = await queries.findByLabelText("Radio model");
-    await radioSelector.waitForElementState("enabled");
+    const radioSelector = page.getByLabel("Radio model", { exact: true });
+    await expect(radioSelector).toBeEnabled();
     await radioSelector.click();
-    await (await queries.findByText("Flysky NV14")).click();
+    await page.getByText("Flysky NV14", { exact: true }).click();
 
-    const flashButton = await queries.findByText("Flash via USB");
+    const flashButton = page.getByRole("button", { name: "Flash via USB" });
     await flashButton.click();
 
     // Second page
-    await (await queries.findByText("Good device")).click();
+    await page.getByText("Good device", { exact: true }).click();
 
-    const nextButton = await queries.findByText("Next");
-    expect(await nextButton.isEnabled()).toBeTruthy();
+    const nextButton = page.getByRole("button", { name: "Next" });
+    await expect(nextButton).toBeEnabled();
 
     await nextButton.click();
 
     // Confirmation page
-    expect(
-      await (await queries.findByText("Flysky NV14")).isVisible()
-    ).toBeTruthy();
-    expect(
-      await (await queries.findByText("Good device")).isVisible()
-    ).toBeTruthy();
+    await expect(page.getByText("Flysky NV14", { exact: true })).toBeVisible();
+    await expect(page.getByText("Good device", { exact: true })).toBeVisible();
 
-    await (await queries.findByText("Start flashing")).click();
+    await page.getByRole("button", { name: "Start flashing" }).click();
 
     // Flashing
-    expect(
-      await (await queries.findByText("Flashing EdgeTX")).isVisible()
-    ).toBeTruthy();
+    await expect(
+      page.getByText("Flashing EdgeTX", { exact: true })
+    ).toBeVisible();
 
-    expect(
-      await (
-        await queries.findByText("Downloaded", undefined, { timeout: 20000 })
-      ).isVisible()
-    ).toBeTruthy();
-    expect(
-      await (
-        await queries.findByText("Firmware erased", undefined, {
-          timeout: 10000,
-        })
-      ).isVisible()
-    ).toBeTruthy();
-    expect(
-      await (
-        await queries.findByText("Firmware flashed", undefined, {
-          timeout: 10000,
-        })
-      ).isVisible()
-    ).toBeTruthy();
-    expect(
-      await (
-        await queries.findByText("Your radio has been flashed with EdgeTX")
-      ).isVisible()
-    ).toBeTruthy();
+    await expect(page.getByText("Downloaded", { exact: true })).toBeVisible({
+      timeout: 20000,
+    });
+    await expect(
+      page.getByText("Firmware erased", { exact: true })
+    ).toBeVisible({ timeout: 10000 });
+    await expect(
+      page.getByText("Firmware flashed", { exact: true })
+    ).toBeVisible({ timeout: 10000 });
+    await expect(
+      page.getByText("Your radio has been flashed with EdgeTX", { exact: true })
+    ).toBeVisible();
   });
 
   test("Flash firmware on disconnect bug device", async ({
-    queries,
     browserName,
     page,
   }) => {
     test.skip(browserName !== "chromium");
-    await (await queries.findByLabelText("Firmware version")).press("Enter");
+    await page.getByLabel("Firmware version", { exact: true }).press("Enter");
     await page
       .locator(".ant-select-item-option[title='EdgeTX \"Centurion\" v2.10.6']")
       .click();
 
-    const radioSelector = await queries.findByLabelText("Radio model");
-    await radioSelector.waitForElementState("enabled");
+    const radioSelector = page.getByLabel("Radio model", { exact: true });
+    await expect(radioSelector).toBeEnabled();
     await radioSelector.click();
-    await (await queries.findByText("Flysky NV14")).click();
+    await page.getByText("Flysky NV14", { exact: true }).click();
 
-    const flashButton = await queries.findByText("Flash via USB");
+    const flashButton = page.getByRole("button", { name: "Flash via USB" });
     await flashButton.click();
 
-    await (await queries.findByText("Disconnect bug device")).click();
-    await (await queries.findByText("Next")).click();
-    await (await queries.findByText("Start flashing")).click();
+    await page.getByText("Disconnect bug device", { exact: true }).click();
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Start flashing" }).click();
 
     // Flashing
-    expect(
-      await (
-        await queries.findByText("Downloaded", undefined, { timeout: 20000 })
-      ).isVisible()
-    ).toBeTruthy();
-    expect(
-      await (
-        await queries.findByText("Firmware erased", undefined, {
-          timeout: 10000,
-        })
-      ).isVisible()
-    ).toBeTruthy();
-    expect(
-      await (
-        await queries.findByText("Firmware flashed", undefined, {
-          timeout: 10000,
-        })
-      ).isVisible()
-    ).toBeTruthy();
-    expect(
-      await (
-        await queries.findByText("Your radio has been flashed with EdgeTX")
-      ).isVisible()
-    ).toBeTruthy();
+    await expect(page.getByText("Downloaded", { exact: true })).toBeVisible({
+      timeout: 20000,
+    });
+    await expect(
+      page.getByText("Firmware erased", { exact: true })
+    ).toBeVisible({ timeout: 10000 });
+    await expect(
+      page.getByText("Firmware flashed", { exact: true })
+    ).toBeVisible({ timeout: 10000 });
+    await expect(
+      page.getByText("Your radio has been flashed with EdgeTX", { exact: true })
+    ).toBeVisible();
   });
 
   test("Flash firmware on locked device gives option to enable firmware upgrading", async ({
-    queries,
     browserName,
     page,
   }) => {
     test.skip(browserName !== "chromium");
-    await (await queries.findByLabelText("Firmware version")).press("Enter");
+    await page.getByLabel("Firmware version", { exact: true }).press("Enter");
     await page
       .locator(".ant-select-item-option[title='EdgeTX \"Centurion\" v2.10.6']")
       .click();
 
-    const radioSelector = await queries.findByLabelText("Radio model");
-    await radioSelector.waitForElementState("enabled");
+    const radioSelector = page.getByLabel("Radio model", { exact: true });
+    await expect(radioSelector).toBeEnabled();
     await radioSelector.click();
-    await (await queries.findByText("Flysky NV14")).click();
+    await page.getByText("Flysky NV14", { exact: true }).click();
 
-    const flashButton = await queries.findByText("Flash via USB");
+    const flashButton = page.getByRole("button", { name: "Flash via USB" });
     await flashButton.click();
 
-    await (await queries.findByText("Locked device")).click();
-    await (await queries.findByText("Next")).click();
-    await (await queries.findByText("Start flashing")).click();
+    await page.getByText("Locked device", { exact: true }).click();
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Start flashing" }).click();
 
     // Flashing
-    expect(
-      await (
-        await queries.findByText("Downloaded", undefined, { timeout: 20000 })
-      ).isVisible()
-    ).toBeTruthy();
-    expect(
-      await (
-        await queries.findByText(
-          "Device firmware may be read protected, preventing updates",
-          undefined,
-          { timeout: 10000 }
-        )
-      ).isVisible()
-    ).toBeTruthy();
+    await expect(page.getByText("Downloaded", { exact: true })).toBeVisible({
+      timeout: 20000,
+    });
+    await expect(
+      page.getByText(
+        "Device firmware may be read protected, preventing updates",
+        { exact: true }
+      )
+    ).toBeVisible({ timeout: 10000 });
   });
 });
