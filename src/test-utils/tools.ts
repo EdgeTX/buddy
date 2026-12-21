@@ -1,8 +1,14 @@
 import dirTree from "directory-tree";
 
+const sortTree = (tree: dirTree.DirectoryTree): void => {
+  tree.children?.sort((a, b) => (a.name < b.name ? -1 : 1));
+  tree.children?.forEach(sortTree);
+};
+
 export const directorySnapshot = (path: string): string => {
   const tree = dirTree(path, { normalizePath: true, attributes: ["size"] });
   tree.name = ".";
+  sortTree(tree);
 
   const treeString = JSON.stringify(tree, undefined, 2);
   // normalizePath turns the tree's paths into forward slashes, so on Windows
