@@ -347,3 +347,206 @@ describe("<BackupCreateFlow /> sequential individual download", () => {
     });
   });
 });
+
+describe("<BackupCreateFlow /> export options", () => {
+  const directoryId = "options-dir-id";
+
+  const directoryMocks = ({
+    hasLabels,
+    models,
+  }: {
+    hasLabels: boolean;
+    models: string[];
+  }) => [
+    {
+      request: {
+        query: gql`
+          mutation PickSdcardDirectory {
+            pickSdcardDirectory {
+              id
+            }
+          }
+        `,
+      },
+      result: { data: { pickSdcardDirectory: { id: directoryId } } },
+    },
+    {
+      request: {
+        query: gql`
+          query SdcardDirectoryInfo($directoryId: ID!) {
+            sdcardModelsDirectory(id: $directoryId) {
+              id
+              name
+              isValid
+              hasLabels
+              pack {
+                target
+                version
+              }
+            }
+          }
+        `,
+        variables: { directoryId },
+      },
+      result: {
+        data: {
+          sdcardModelsDirectory: {
+            id: directoryId,
+            name: "RADIO SD",
+            isValid: true,
+            hasLabels,
+            pack: null,
+          },
+        },
+      },
+    },
+    {
+      request: {
+        query: gql`
+          query SdcardModelsWithNames($directoryId: ID!) {
+            sdcardModelsWithNames(directoryId: $directoryId) {
+              fileName
+              displayName
+            }
+          }
+        `,
+        variables: { directoryId },
+      },
+      result: {
+        data: {
+          sdcardModelsWithNames: models.map((name) => ({
+            fileName: name,
+            displayName: `Model ${name}`,
+          })),
+        },
+      },
+    },
+  ];
+
+  const renderAndPick = async (mocks: unknown[]) => {
+    render(
+      <MockedProvider mocks={mocks as never} addTypename={false}>
+        <BackupCreateFlow />
+      </MockedProvider>
+    );
+    fireEvent.click(screen.getByText("Select SD Card"));
+    await screen.findByText("RADIO SD");
+  };
+
+  it("switches to Folder compare, hiding the model list", async () => {
+    await renderAndPick(directoryMocks({ hasLabels: false, models: ["a"] }));
+    expect(await screen.findByText("Model a")).toBeInTheDocument();
+    expect(screen.getByText("Select models to backup")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByText("Folder compare (update a local folder or git clone)")
+    );
+
+    expect(screen.getByText("Folder compare")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Select folder" })
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Model a")).not.toBeInTheDocument();
+    expect(screen.queryByText("Select all")).not.toBeInTheDocument();
+  });
+
+  it("says when the card has no models, but still offers Folder compare", async () => {
+    await renderAndPick(directoryMocks({ hasLabels: false, models: [] }));
+
+    expect(await screen.findAllByText("No models found")).toHaveLength(2);
+    expect(screen.queryByText("Select all")).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByText("Folder compare (update a local folder or git clone)")
+    );
+    expect(
+      screen.getByRole("button", { name: "Select folder" })
+    ).toBeInTheDocument();
+  });
+
+  it("always includes labels in .etx, and makes them optional otherwise", async () => {
+    await renderAndPick(directoryMocks({ hasLabels: true, models: ["a"] }));
+    await screen.findByText("Model a");
+
+    const etxLabels = screen.getByRole("checkbox", {
+      name: "Include labels.yml file",
+    });
+    expect(etxLabels).toBeChecked();
+    expect(etxLabels).toBeDisabled();
+
+    fireEvent.click(screen.getByText("Single .zip file"));
+    const zipLabels = screen.getByRole("checkbox", {
+      name: "Include labels.yml file",
+    });
+    expect(zipLabels).not.toBeChecked();
+    expect(zipLabels).toBeEnabled();
+    fireEvent.click(zipLabels);
+    expect(zipLabels).toBeChecked();
+  });
+
+  it("creates an .etx backup of the ticked models, with labels", async () => {
+    const timestamp = new Date().toISOString().split("T")[0]!;
+    // The mock only matches these exact variables: model b, labels included
+    const created = vi.fn(() => ({
+      data: {
+        createBackupFromSdcard: {
+          id: "backup-1",
+          name: `backup-${timestamp}.etx`,
+          base64Data: Buffer.from("zip").toString("base64"),
+        },
+      },
+    }));
+    const clickDownload = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {});
+    const createObjectURL = vi.fn(() => "blob:backup");
+    const revokeObjectURL = vi.fn();
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+
+    await renderAndPick([
+      ...directoryMocks({ hasLabels: true, models: ["a", "b"] }),
+      {
+        request: {
+          query: gql`
+            mutation CreateBackupFromSdcard(
+              $directoryId: ID!
+              $selectedModels: [String!]
+              $fileName: String
+              $includeLabels: Boolean
+            ) {
+              createBackupFromSdcard(
+                directoryId: $directoryId
+                selectedModels: $selectedModels
+                fileName: $fileName
+                includeLabels: $includeLabels
+              ) {
+                id
+                name
+                base64Data
+              }
+            }
+          `,
+          variables: {
+            directoryId,
+            selectedModels: ["b"],
+            fileName: `backup-${timestamp}.etx`,
+            includeLabels: true,
+          },
+        },
+        result: created,
+      },
+    ]);
+
+    // Tick a single model
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Model b" }));
+    fireEvent.click(screen.getByRole("button", { name: /Create backup/ }));
+
+    expect(
+      await screen.findByText("Backup created successfully")
+    ).toBeInTheDocument();
+    expect(created).toHaveBeenCalledTimes(1);
+    expect(createObjectURL).toHaveBeenCalled();
+    expect(clickDownload).toHaveBeenCalled();
+    clickDownload.mockRestore();
+  });
+});

@@ -479,4 +479,205 @@ describe("Folder sync", () => {
       );
     });
   });
+
+  describe("edge cases and errors", () => {
+    const fileContents = async (compareJobId: string, filePath: string) =>
+      backend.query({
+        query: gql`
+          query ($compareJobId: ID!, $path: String!) {
+            folderSyncFileContents(compareJobId: $compareJobId, path: $path) {
+              sdcardContent
+              folderContent
+            }
+          }
+        `,
+        variables: { compareJobId, path: filePath },
+      });
+
+    it("returns null when the folder picker is cancelled", async () => {
+      requestWritableDirectory.mockRejectedValueOnce(new Error("AbortError"));
+      const { data, errors } = await backend.mutate({
+        mutation: gql`
+          mutation {
+            pickLocalFolder {
+              id
+            }
+          }
+        `,
+      });
+      expect(errors).toBeFalsy();
+      expect(data?.pickLocalFolder).toBeNull();
+    });
+
+    it("asks to select again when a handle is unknown", async () => {
+      const { errors } = await backend.mutate({
+        mutation: gql`
+          mutation {
+            startFolderCompare(sdcardDirectoryId: "nope", folderId: "nope") {
+              id
+            }
+          }
+        `,
+      });
+      expect(errors?.[0]?.message).toBe(
+        "SD Card not found. Please select it again."
+      );
+
+      const created = await backend.mutate({
+        mutation: gql`
+          mutation {
+            createBuddyIgnore(folderId: "nope")
+          }
+        `,
+      });
+      expect(created.errors?.[0]?.message).toBe(
+        "Folder not found. Please select it again."
+      );
+    });
+
+    it("returns null for an unknown job", async () => {
+      const { data, errors } = await backend.query({
+        query: gql`
+          query {
+            folderSyncJob(id: "nope") {
+              id
+            }
+          }
+        `,
+      });
+      expect(errors).toBeFalsy();
+      expect(data?.folderSyncJob).toBeNull();
+    });
+
+    it("refuses file contents outside the comparison", async () => {
+      await writeFiles(sdDir.path, { "MODELS/model01.yml": "a" });
+      const job = await compare(
+        await pickSdcard(sdDir.path),
+        await pickFolder(folderDir.path)
+      );
+
+      const unknownPath = await fileContents(job.id, "MODELS/other.yml");
+      expect(unknownPath.errors?.[0]?.message).toBe(
+        "File is not part of this comparison"
+      );
+      const unknownJob = await fileContents("nope", "MODELS/model01.yml");
+      expect(unknownJob.errors?.[0]?.message).toBe(
+        "File is not part of this comparison"
+      );
+    });
+
+    it("does not return the text of large files, or of files gone since", async () => {
+      await writeFiles(sdDir.path, {
+        "SCRIPTS/big.lua": "x".repeat(600 * 1024),
+        "MODELS/model01.yml": "new",
+      });
+      await writeFiles(folderDir.path, { "MODELS/model01.yml": "old" });
+      const job = await compare(
+        await pickSdcard(sdDir.path),
+        await pickFolder(folderDir.path)
+      );
+
+      expect((await fileContents(job.id, "SCRIPTS/big.lua")).data).toEqual({
+        folderSyncFileContents: { sdcardContent: null, folderContent: null },
+      });
+
+      await fs.rm(path.join(folderDir.path, "MODELS/model01.yml"));
+      expect((await fileContents(job.id, "MODELS/model01.yml")).data).toEqual({
+        folderSyncFileContents: { sdcardContent: "new", folderContent: null },
+      });
+    });
+
+    it("refuses to apply a comparison that has not finished", async () => {
+      await writeFiles(sdDir.path, { "MODELS/model01.yml": "a" });
+      const sdcardId = await pickSdcard(sdDir.path);
+      const folderId = await pickFolder(folderDir.path);
+
+      const started = await backend.mutate({
+        mutation: gql`
+          mutation ($sdcardDirectoryId: ID!, $folderId: ID!) {
+            startFolderCompare(
+              sdcardDirectoryId: $sdcardDirectoryId
+              folderId: $folderId
+            ) {
+              id
+              status
+            }
+          }
+        `,
+        variables: { sdcardDirectoryId: sdcardId, folderId },
+      });
+      const job = started.data?.startFolderCompare as FolderSyncJob;
+      expect(job.status).toBe("running");
+
+      const { errors } = await backend.mutate({
+        mutation: gql`
+          mutation ($compareJobId: ID!) {
+            applyFolderChanges(compareJobId: $compareJobId, paths: []) {
+              id
+            }
+          }
+        `,
+        variables: { compareJobId: job.id },
+      });
+      expect(errors?.[0]?.message).toBe("Comparison has not finished");
+      await waitForJob(job.id);
+    });
+
+    it("reports files that changed between compare and apply, and applies the rest", async () => {
+      await writeFiles(sdDir.path, {
+        "MODELS/model01.yml": "new",
+        "MODELS/model02.yml": "new",
+      });
+      await writeFiles(folderDir.path, { "MODELS/model09.yml": "old" });
+      const job = await compare(
+        await pickSdcard(sdDir.path),
+        await pickFolder(folderDir.path)
+      );
+
+      // Gone from the card, and from the folder, before applying
+      await fs.rm(path.join(sdDir.path, "MODELS/model01.yml"));
+      await fs.rm(path.join(folderDir.path, "MODELS/model09.yml"));
+
+      const applied = await apply(
+        job.id,
+        job.entries.map((e) => e.path)
+      );
+      expect(applied).toMatchObject({
+        status: "completed",
+        filesWritten: 1,
+        filesDeleted: 0,
+        processed: 3,
+        total: 3,
+      });
+      expect(applied.errors).toHaveLength(2);
+      expect(applied.errors[0]).toMatch(/^MODELS\/model01\.yml: /);
+      expect(applied.errors[1]).toMatch(/^MODELS\/model09\.yml: /);
+      await expect(
+        fs.readFile(path.join(folderDir.path, "MODELS/model02.yml"), "utf-8")
+      ).resolves.toBe("new");
+    });
+
+    it("forgets the oldest jobs once more than ten exist", async () => {
+      const sdcardId = await pickSdcard(sdDir.path);
+      const folderId = await pickFolder(folderDir.path);
+      const first = await compare(sdcardId, folderId);
+
+      for (let i = 0; i < 10; i += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        await compare(sdcardId, folderId);
+      }
+
+      const { data } = await backend.query({
+        query: gql`
+          query ($id: ID!) {
+            folderSyncJob(id: $id) {
+              id
+            }
+          }
+        `,
+        variables: { id: first.id },
+      });
+      expect(data?.folderSyncJob).toBeNull();
+    });
+  });
 });
