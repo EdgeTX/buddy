@@ -7,7 +7,7 @@ import nodeAdapter from "native-file-system-adapter/src/adapters/node";
 import tmp from "tmp-promise";
 import fs from "fs/promises";
 import path from "path";
-import { execSync } from "child_process";
+import { strToU8, zipSync } from "fflate";
 import { MAX_MODELS_BW, MAX_MODELS_COLOR } from "shared/firmware-constants";
 
 const requestWritableDirectory = vitest.fn() as MockedFunction<
@@ -39,41 +39,30 @@ timers:
 
 /**
  * Helper to create a backup ZIP buffer with model files
- * Uses a subprocess to avoid jsdom's broken fflate behavior
  */
 const createBackupZip = (
   models: { name: string; content: string }[],
   extraFiles?: Record<string, string>
-) => {
-  // Create the ZIP in a separate Node process to avoid jsdom issues
-  const modelsJson = JSON.stringify(models);
-  const extraJson = JSON.stringify(extraFiles ?? {});
-  const script = `
-    const fflate = require('fflate');
-    const models = JSON.parse(process.argv[1]);
-    const extra = JSON.parse(process.argv[2]);
-    const files = {};
-    for (const model of models) {
-      files['MODELS/' + model.name + '.yml'] = new TextEncoder().encode(model.content);
-    }
-    for (const [path, content] of Object.entries(extra)) {
-      files[path] = new TextEncoder().encode(content);
-    }
-    const zipped = fflate.zipSync(files, { level: 6 });
-    process.stdout.write(Buffer.from(zipped).toString('base64'));
-  `;
-
-  const result = execSync(
-    `node -e "${script
-      .replace(/"/g, '\\"')
-      .replace(/\n/g, " ")}" '${modelsJson}' '${extraJson}'`,
-    {
-      encoding: "utf-8",
-    }
+) =>
+  Buffer.from(
+    zipSync(
+      {
+        ...Object.fromEntries(
+          models.map((model) => [
+            `MODELS/${model.name}.yml`,
+            strToU8(model.content),
+          ])
+        ),
+        ...Object.fromEntries(
+          Object.entries(extraFiles ?? {}).map(([filePath, content]) => [
+            filePath,
+            strToU8(content),
+          ])
+        ),
+      },
+      { level: 6 }
+    ) as Uint8Array
   );
-
-  return Buffer.from(result, "base64");
-};
 
 /**
  * Helper to set up a SD card directory with MODELS folder
