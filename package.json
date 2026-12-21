@@ -1,6 +1,6 @@
 {
   "name": "edgetx-buddy",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Flash firmware and manage SD card content for EdgeTX radios",
   "author": "EdgeTX",
