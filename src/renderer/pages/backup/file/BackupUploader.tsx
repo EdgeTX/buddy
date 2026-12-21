@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { message } from "antd";
-import { useMutation, gql, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
+import { gql } from "renderer/__generated__/gql";
 import { useTranslation } from "react-i18next";
 import BackupUploadArea from "./BackupUploadArea";
 

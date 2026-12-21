@@ -1,4 +1,5 @@
-import { gql, useMutation } from "@apollo/client";
+import { useMutation } from "@apollo/client";
+import { gql } from "renderer/__generated__/gql";
 
 /** Registers raw firmware bytes as local firmware, returning its new id
  * (same registry backing the "Local file" tab, keyed by md5 hash). */

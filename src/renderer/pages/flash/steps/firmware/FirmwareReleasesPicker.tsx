@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
-import { gql, useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client";
+import { gql } from "renderer/__generated__/gql";
 import useSorted from "renderer/hooks/useSorted";
 import VersionTargetForm, {
   VersionFilters,

@@ -1,4 +1,5 @@
-import { gql, useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
+import { gql } from "renderer/__generated__/gql";
 import {
   Alert,
   Button,

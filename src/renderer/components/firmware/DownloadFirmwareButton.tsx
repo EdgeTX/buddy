@@ -1,5 +1,6 @@
 import { DownloadOutlined } from "@ant-design/icons";
-import { gql, useApolloClient } from "@apollo/client";
+import { useApolloClient } from "@apollo/client";
+import { gql } from "renderer/__generated__/gql";
 import { Button, message } from "antd";
 import React, { useState } from "react";
 import { decodePrVersion, isPrVersion } from "shared/tools";
