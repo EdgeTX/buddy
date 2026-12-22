@@ -242,8 +242,15 @@ const FirmwareStep: StepComponent = ({ onNext }) => {
           target={target}
           selectedFlags={selectedFlags}
           onApplied={(patchedFirmwareId) => {
-            updateParams({ target: patchedFirmwareId, version: "local" });
+            // Switch tab first: while the CloudBuild or GitHub tab is still
+            // showing, it doesn't recognise the "local" version and would
+            // clear the selection.
             setActiveTab("file");
+            updateParams({
+              source: "file",
+              target: patchedFirmwareId,
+              version: "local",
+            });
           }}
         />
         {activeTab === "cloudbuild" && (
