@@ -1,5 +1,5 @@
 import React from "react";
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import FirmwareReleasesPicker from "renderer/pages/flash/steps/firmware/FirmwareReleasesPicker";
 import { action } from "storybook/actions";
 import { exampleReleasesList, exampleTargetsList } from "test-utils/data";

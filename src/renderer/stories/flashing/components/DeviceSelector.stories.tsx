@@ -1,4 +1,4 @@
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import React from "react";
 import { MemoryRouter } from "react-router-dom";
 import DeviceSelector from "renderer/components/devices/DeviceSelector";

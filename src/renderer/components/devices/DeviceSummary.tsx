@@ -2,7 +2,7 @@ import { UsbOutlined } from "@ant-design/icons";
 import { Skeleton, Space, Typography } from "antd";
 import React from "react";
 import { Centered } from "renderer/shared/layouts";
-import { useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import { Device } from "./types";
 

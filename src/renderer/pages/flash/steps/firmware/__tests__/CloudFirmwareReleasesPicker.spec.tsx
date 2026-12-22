@@ -1,6 +1,6 @@
 import React from "react";
 import { gql } from "@apollo/client";
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import { screen } from "@testing-library/react";
 import { render } from "test-utils/testing-library";
 import CloudFirmwareReleasesPicker from "renderer/pages/flash/steps/firmware/CloudFirmwareReleasesPicker";

@@ -1,4 +1,4 @@
-import { useApolloClient } from "@apollo/client";
+import { useApolloClient } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import { useCallback } from "react";
 
@@ -30,9 +30,7 @@ export default () => {
           if (result.data) {
             return result.data.createCloudFirmware;
           }
-          throw new Error(
-            result.errors?.map((error) => error.message).join(",") ?? ""
-          );
+          throw new Error(result.error?.message ?? "");
         });
       return createResult;
     },

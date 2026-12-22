@@ -2,7 +2,7 @@ import React from "react";
 import { MemoryRouter } from "react-router-dom";
 import FlashingWizard from "renderer/pages/flash/FlashingWizard";
 import { openAntDropdown, render } from "test-utils/testing-library";
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import {
   devicesQuery,
   firmwareReleaseDescriptionQuery,

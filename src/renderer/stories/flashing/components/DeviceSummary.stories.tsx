@@ -1,4 +1,4 @@
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import { Card } from "antd";
 import React from "react";
 import DeviceSummary from "renderer/components/devices/DeviceSummary";

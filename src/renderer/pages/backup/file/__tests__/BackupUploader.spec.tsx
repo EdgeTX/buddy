@@ -1,7 +1,7 @@
 import React from "react";
 import { render } from "test-utils/testing-library";
 import { screen, waitFor } from "@testing-library/react";
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import { gql } from "@apollo/client";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import BackupUploader from "renderer/pages/backup/file/BackupUploader";
@@ -174,7 +174,7 @@ describe("<BackupUploader />", () => {
 
   it("should render the component", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader onFileUploaded={mockOnFileUploaded} />
       </MockedProvider>
     );
@@ -184,7 +184,7 @@ describe("<BackupUploader />", () => {
 
   it("should display BackupUploadArea component", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader onFileUploaded={mockOnFileUploaded} />
       </MockedProvider>
     );
@@ -194,7 +194,7 @@ describe("<BackupUploader />", () => {
 
   it("should pass loading state to BackupUploadArea", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader
           onFileUploaded={mockOnFileUploaded}
           selectedFile="test-file-id"
@@ -208,7 +208,7 @@ describe("<BackupUploader />", () => {
 
   it("should query for backup info when selectedFile is provided", async () => {
     render(
-      <MockedProvider mocks={[mockBackupInfoQuery]} addTypename={false}>
+      <MockedProvider mocks={[mockBackupInfoQuery]}>
         <BackupUploader
           onFileUploaded={mockOnFileUploaded}
           selectedFile="test-file-id"
@@ -231,7 +231,7 @@ describe("<BackupUploader />", () => {
 
   it("should pass callbacks to BackupUploadArea", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader
           onFileUploaded={mockOnFileUploaded}
           onRestoreModels={mockOnRestoreModels}
@@ -248,7 +248,7 @@ describe("<BackupUploader />", () => {
 
   it("should handle file registration on file selection", async () => {
     render(
-      <MockedProvider mocks={[mockRegisterBackupMutation]} addTypename={false}>
+      <MockedProvider mocks={[mockRegisterBackupMutation]}>
         <BackupUploader onFileUploaded={mockOnFileUploaded} />
       </MockedProvider>
     );
@@ -263,7 +263,7 @@ describe("<BackupUploader />", () => {
 
   it("should call onFileUploaded with undefined when clearing file", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader onFileUploaded={mockOnFileUploaded} />
       </MockedProvider>
     );
@@ -276,7 +276,7 @@ describe("<BackupUploader />", () => {
 
   it("should pass directorySelected prop to BackupUploadArea", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader onFileUploaded={mockOnFileUploaded} directorySelected />
       </MockedProvider>
     );
@@ -286,7 +286,7 @@ describe("<BackupUploader />", () => {
 
   it("should pass restoring prop to BackupUploadArea", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader onFileUploaded={mockOnFileUploaded} restoring />
       </MockedProvider>
     );
@@ -296,7 +296,7 @@ describe("<BackupUploader />", () => {
 
   it("should trigger onRestoreModels callback", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader
           onFileUploaded={mockOnFileUploaded}
           onRestoreModels={mockOnRestoreModels}
@@ -312,7 +312,7 @@ describe("<BackupUploader />", () => {
 
   it("should trigger onPreviewModel callback", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader
           onFileUploaded={mockOnFileUploaded}
           onPreviewModel={mockOnPreviewModel}
@@ -328,7 +328,7 @@ describe("<BackupUploader />", () => {
 
   it("should trigger onResetAfterRestore callback", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader
           onFileUploaded={mockOnFileUploaded}
           onResetAfterRestore={mockOnResetAfterRestore}
@@ -344,7 +344,7 @@ describe("<BackupUploader />", () => {
 
   it("should render without optional callbacks", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader onFileUploaded={mockOnFileUploaded} />
       </MockedProvider>
     );
@@ -357,7 +357,7 @@ describe("<BackupUploader />", () => {
 
   it("should not query when selectedFile is not provided", () => {
     render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupUploader onFileUploaded={mockOnFileUploaded} />
       </MockedProvider>
     );
@@ -382,7 +382,7 @@ describe("<BackupUploader />", () => {
     };
 
     render(
-      <MockedProvider mocks={[emptyMock]} addTypename={false}>
+      <MockedProvider mocks={[emptyMock]}>
         <BackupUploader
           onFileUploaded={mockOnFileUploaded}
           selectedFile="non-existent-id"
@@ -397,7 +397,7 @@ describe("<BackupUploader />", () => {
 
   it("should show loading state during mutation", async () => {
     render(
-      <MockedProvider mocks={[mockRegisterBackupMutation]} addTypename={false}>
+      <MockedProvider mocks={[mockRegisterBackupMutation]}>
         <BackupUploader onFileUploaded={mockOnFileUploaded} />
       </MockedProvider>
     );
@@ -413,7 +413,7 @@ describe("<BackupUploader />", () => {
 
   it("should render with all props", () => {
     render(
-      <MockedProvider mocks={[mockBackupInfoQuery]} addTypename={false}>
+      <MockedProvider mocks={[mockBackupInfoQuery]}>
         <BackupUploader
           onFileUploaded={mockOnFileUploaded}
           onRestoreModels={mockOnRestoreModels}
@@ -432,7 +432,7 @@ describe("<BackupUploader />", () => {
 
   it("should work with network-only fetch policy", async () => {
     render(
-      <MockedProvider mocks={[mockBackupInfoQuery]} addTypename={false}>
+      <MockedProvider mocks={[mockBackupInfoQuery]}>
         <BackupUploader
           onFileUploaded={mockOnFileUploaded}
           selectedFile="test-file-id"

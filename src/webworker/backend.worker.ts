@@ -1,10 +1,10 @@
 // EXECUTES IN A WEB WORKER
 
 import {
-  createBusLinkBackend,
+  createBusBackend,
   createSchemaExecutor,
-} from "apollo-bus-link/core";
-import { webWorkerBus } from "apollo-bus-link/webworker";
+} from "shared/bus-link/backend";
+import { webWorkerBus } from "shared/bus-link/webworker";
 import { createContext, FileSystemApi, schema, UsbApi } from "shared/backend";
 import { createGithubClient } from "shared/api/github";
 import { showDirectoryPicker, requestDevice } from "./crossboundary/functions";
@@ -36,7 +36,7 @@ const usb: UsbApi = {
   deviceList: () => navigator.usb.getDevices(),
 };
 
-const backend = createBusLinkBackend<WorkerArgs>({
+const backend = createBusBackend<WorkerArgs>({
   registerBus: webWorkerBus(self),
   createExecutor: async (args) =>
     createSchemaExecutor({

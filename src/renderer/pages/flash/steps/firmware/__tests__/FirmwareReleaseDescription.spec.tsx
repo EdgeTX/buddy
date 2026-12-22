@@ -1,6 +1,7 @@
 import React from "react";
 import { gql } from "@apollo/client";
-import { MockedProvider, MockedResponse } from "@apollo/client/testing";
+import { MockedResponse } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import { screen } from "@testing-library/react";
 import { render } from "test-utils/testing-library";
 import FirmwareReleaseDescription from "renderer/pages/flash/steps/firmware/FirmwareReleaseDescription";

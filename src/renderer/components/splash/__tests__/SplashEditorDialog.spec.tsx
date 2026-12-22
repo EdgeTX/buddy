@@ -1,5 +1,6 @@
 import React from "react";
-import { MockedProvider, MockedResponse } from "@apollo/client/testing";
+import { MockedResponse } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import { gql } from "@apollo/client";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { message } from "antd";

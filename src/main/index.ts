@@ -12,10 +12,10 @@ import electron, {
 import path from "path";
 
 import {
-  createBusLinkBackend,
+  createBusBackend,
   createSchemaExecutor,
-} from "apollo-bus-link/core";
-import { electronBus } from "apollo-bus-link/electron";
+} from "shared/bus-link/backend";
+import { electronBus } from "shared/bus-link/electron";
 import getOriginPrivateDirectory from "native-file-system-adapter/src/getOriginPrivateDirectory";
 import nodeAdapter from "native-file-system-adapter/src/adapters/node";
 import { WebUSB } from "usb";
@@ -156,7 +156,7 @@ const startBackend = async (): Promise<void> => {
     console.log("Creating backend in mocked mode");
   }
 
-  const busLink = createBusLinkBackend({
+  const busLink = createBusBackend({
     registerBus: electronBus(ipcMain),
     executor: createSchemaExecutor({
       schema: backend.schema,

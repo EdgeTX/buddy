@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Button, Modal, message } from "antd";
 import { PictureOutlined } from "@ant-design/icons";
-import { useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import { useTranslation } from "react-i18next";
 import { SelectedFlags } from "shared/backend/types";

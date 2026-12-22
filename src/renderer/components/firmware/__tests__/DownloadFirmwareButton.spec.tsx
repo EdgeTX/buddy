@@ -1,4 +1,4 @@
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import React from "react";
 import { prBuildFirmwareDataQuery } from "test-utils/mocks";
 import { render } from "test-utils/testing-library";

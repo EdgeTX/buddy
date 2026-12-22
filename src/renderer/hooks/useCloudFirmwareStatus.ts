@@ -1,4 +1,4 @@
-import { useApolloClient } from "@apollo/client";
+import { useApolloClient } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import { useCallback } from "react";
 
@@ -27,8 +27,12 @@ export default () => {
           variables: { params },
           fetchPolicy: "network-only",
         })
-
-        .then((result) => result.data.cloudFirmware);
+        .then((result) => {
+          if (result.data) {
+            return result.data.cloudFirmware;
+          }
+          throw new Error(result.error?.message ?? "");
+        });
       return queryResult;
     },
     [client]

@@ -10,7 +10,7 @@ import {
   Switch,
 } from "antd";
 import React, { useState } from "react";
-import { useMutation, useQuery, useLazyQuery } from "@apollo/client";
+import { useMutation, useQuery, useLazyQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import useQueryParams from "renderer/hooks/useQueryParams";
 import environment from "shared/environment";

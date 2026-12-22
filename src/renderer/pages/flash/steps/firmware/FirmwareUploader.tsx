@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { message } from "antd";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import { useTranslation } from "react-i18next";
 import FirmwareUploadArea from "./FirmwareUploadArea";

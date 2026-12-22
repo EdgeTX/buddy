@@ -51,9 +51,12 @@ export const sdcardInfoQuery = (
         ? {
             __typename: "SdcardDirectory",
             id: directoryId,
-            target: null,
-            version: null,
-            ...details,
+            isValid: details.isValid,
+            pack: {
+              __typename: "SdcardPack",
+              target: details.target ?? null,
+              version: details.version ?? null,
+            },
           }
         : null,
     },
@@ -93,9 +96,17 @@ export const sdcardAssetInfoQuery = (
       sdcardDirectory: {
         __typename: "SdcardDirectory",
         id: directoryId,
-        target: null,
-        version: null,
-        ...details,
+        name: "SD Card",
+        pack: {
+          __typename: "SdcardPack",
+          target: details.pack.target ?? null,
+          version: details.pack.version ?? null,
+        },
+        sounds: {
+          __typename: "SdcardSounds",
+          ids: details.sounds.ids,
+          version: details.sounds.version ?? null,
+        },
       },
     },
   },

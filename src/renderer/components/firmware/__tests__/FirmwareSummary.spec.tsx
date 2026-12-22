@@ -1,5 +1,5 @@
 import { gql, InMemoryCache } from "@apollo/client";
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import { GraphQLError } from "graphql";
 import React from "react";
 import {

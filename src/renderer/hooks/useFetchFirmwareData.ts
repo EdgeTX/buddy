@@ -1,4 +1,4 @@
-import { useApolloClient } from "@apollo/client";
+import { useApolloClient } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import * as base64ArrayBuffer from "base64-arraybuffer";
 import { decodePrVersion, isPrVersion } from "shared/tools";
@@ -50,7 +50,7 @@ const useFetchFirmwareData = (): {
         variables: { prId, commitId, target },
       });
       const fileData =
-        response.data.edgeTxPr?.commit?.firmwareBundle?.target?.base64Data;
+        response.data?.edgeTxPr?.commit?.firmwareBundle?.target?.base64Data;
       return fileData ? base64ArrayBuffer.decode(fileData) : undefined;
     }
 
@@ -72,7 +72,7 @@ const useFetchFirmwareData = (): {
       variables: { target, version },
     });
     const fileData =
-      response.data.edgeTxRelease?.firmwareBundle.target?.base64Data;
+      response.data?.edgeTxRelease?.firmwareBundle.target?.base64Data;
     return fileData ? base64ArrayBuffer.decode(fileData) : undefined;
   };
 
