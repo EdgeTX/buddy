@@ -618,4 +618,52 @@ describe("Mutation", () => {
       });
     });
   });
+
+  describe("patchFirmwareSplash", () => {
+    // The store identifies firmware by its contents, so each case needs its own
+    const firmwareWithSplash = (contents: string) =>
+      Buffer.concat([
+        Buffer.from(contents),
+        Buffer.from([0x53, 0x50, 0x53, 0x00, 128, 64]), // "SPS\0", width, height
+        Buffer.alloc(1024),
+        Buffer.from([0x53, 0x50, 0x45, 0x00]), // "SPE\0"
+      ]);
+
+    it.each([
+      ["t14-v2.12.6.bin", "t14-v2.12.6-splash.bin"],
+      ["t14-v2.12.6-splash.bin", "t14-v2.12.6-splash.bin"],
+      ["my-firmware", "my-firmware-splash"],
+      [undefined, "firmware-splash.bin"],
+    ])("should register %s as %s", async (name, expectedName) => {
+      const { firmwareStore } = backend.context;
+      const firmwareId = firmwareStore.registerFirmware(
+        firmwareWithSplash(`firmware data for ${name ?? "no name"}`),
+        name
+      );
+      const { data, errors } = await backend.mutate({
+        mutation: gql`
+          mutation PatchSplash($firmwareId: ID!, $splash: String!) {
+            patchFirmwareSplash(
+              firmwareId: $firmwareId
+              packedSplashBase64: $splash
+            ) {
+              id
+              name
+            }
+          }
+        `,
+        variables: {
+          firmwareId,
+          splash: Buffer.alloc(1024, 0xff).toString("base64"),
+        },
+      });
+
+      expect(errors).toBeFalsy();
+      const patched = data?.patchFirmwareSplash as { id: string; name: string };
+      expect(patched.name).toBe(expectedName);
+      expect(firmwareStore.getLocalFirmwareById(patched.id)?.name).toBe(
+        expectedName
+      );
+    });
+  });
 });

@@ -9,6 +9,13 @@ import {
 
 const builder = createBuilder();
 
+/** Adds "-splash" to the file name, so the patched firmware can't be mixed
+ * up with the original. */
+const patchedFileName = (name = "firmware.bin"): string => {
+  const [, base = name, extension = ""] = /^(.+?)(\.[^.]*)?$/.exec(name) ?? [];
+  return base.endsWith("-splash") ? name : `${base}-splash${extension}`;
+};
+
 const SplashCapability = builder.simpleObject("SplashCapability", {
   fields: (t) => ({
     format: t.string(),
@@ -109,14 +116,12 @@ builder.mutationType({
 
         const packed = Buffer.from(packedSplashBase64, "base64");
         const patched = patchSplash(firmware.data, location, packed);
-        const id = firmwareStore.registerFirmware(
-          Buffer.from(patched),
-          firmware.name
-        );
+        const name = patchedFileName(firmware.name);
+        const id = firmwareStore.registerFirmware(Buffer.from(patched), name);
 
         return {
           id,
-          name: firmware.name ?? id,
+          name,
           base64Data: Buffer.from(patched).toString("base64"),
         };
       },
