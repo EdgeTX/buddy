@@ -36,10 +36,36 @@ const FirmwareSummary: React.FC<{
     `),
     {
       fetchPolicy: "cache-first",
+      // The release name comes from GitHub and the target name from the
+      // firmware bundle, so keep one if only the other fails
+      errorPolicy: "all",
       variables: {
         target,
         version,
       },
+      skip: isFile || isPr || loading,
+    }
+  );
+
+  // The names the user picked from, if they came from CloudBuild. Only read
+  // from the cache, to fall back on if the release lookup fails.
+  const { data: cloudNames } = useQuery(
+    gql(/* GraphQL */ `
+      query CloudFirmwareNames {
+        cloudTargets {
+          releases {
+            id
+            name
+          }
+          targets {
+            id
+            name
+          }
+        }
+      }
+    `),
+    {
+      fetchPolicy: "cache-only",
       skip: isFile || isPr || loading,
     }
   );
@@ -133,17 +159,28 @@ const FirmwareSummary: React.FC<{
     );
   }
 
-  if (!isFile && releaseInfoQuery.data) {
-    return (
-      <FirmwareReleaseSummary
-        hideIcon={hideIcon}
-        releaseName={releaseInfoQuery.data.edgeTxRelease?.name ?? "Unknown"}
-        targetName={
-          releaseInfoQuery.data.edgeTxRelease?.firmwareBundle.target?.name ??
-          "Unknown"
-        }
-      />
+  if (!isFile && !isPr && version && target) {
+    const release = releaseInfoQuery.data?.edgeTxRelease;
+    const cloudRelease = cloudNames?.cloudTargets.releases.find(
+      ({ id }) => id === version
     );
+    const cloudTarget = cloudNames?.cloudTargets.targets.find(
+      ({ id }) => id === target
+    );
+
+    // A failed lookup doesn't change what the user picked, so show that. It's
+    // only unknown if GitHub says there's no such release.
+    if (release || cloudRelease || releaseInfoQuery.error) {
+      return (
+        <FirmwareReleaseSummary
+          hideIcon={hideIcon}
+          releaseName={release?.name ?? cloudRelease?.name ?? version}
+          targetName={
+            release?.firmwareBundle.target?.name ?? cloudTarget?.name ?? target
+          }
+        />
+      );
+    }
   }
 
   if (isFile && firmwareFileQuery.data) {

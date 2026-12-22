@@ -8,6 +8,11 @@ import environment from "shared/environment";
 const fakeUserAgent =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36";
 
+// The proxy's replies only allow the site that asked, but don't say so to the
+// browser's cache. One saved for another Buddy address (e.g. a PR preview)
+// would be blocked, so always ask again.
+const cache = "no-store";
+
 export default class ZipHTTPRangeReader implements Reader {
   private url: string;
 
@@ -21,6 +26,7 @@ export default class ZipHTTPRangeReader implements Reader {
     if (this.length === undefined) {
       const req = await ky(this.url, {
         method: "HEAD",
+        cache,
         prefixUrl: !environment.isMain ? config.proxyUrl : undefined,
         headers: {
           "user-agent": fakeUserAgent,
@@ -46,6 +52,7 @@ export default class ZipHTTPRangeReader implements Reader {
       return new Uint8Array(0);
     }
     const req = await ky(this.url, {
+      cache,
       prefixUrl: !environment.isMain ? config.proxyUrl : undefined,
       headers: {
         "user-agent": fakeUserAgent,
