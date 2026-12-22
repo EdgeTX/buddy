@@ -1,11 +1,21 @@
 import dirTree from "directory-tree";
 
+const sortTree = (tree: dirTree.DirectoryTree): void => {
+  tree.children?.sort((a, b) => (a.name < b.name ? -1 : 1));
+  tree.children?.forEach(sortTree);
+};
+
 export const directorySnapshot = (path: string): string => {
   const tree = dirTree(path, { normalizePath: true, attributes: ["size"] });
   tree.name = ".";
+  sortTree(tree);
 
   const treeString = JSON.stringify(tree, undefined, 2);
-  return treeString.replaceAll(path, ".");
+  // normalizePath turns the tree's paths into forward slashes, so on Windows
+  // the root also has to be replaced in that form ("C:/…" rather than "C:\…").
+  return treeString
+    .replaceAll(path.replaceAll("\\", "/"), ".")
+    .replaceAll(path, ".");
 };
 
 export const waitForStageCompleted = async <

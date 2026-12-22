@@ -1,5 +1,6 @@
 import { UnlockOutlined } from "@ant-design/icons";
-import { gql, useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
+import { gql } from "renderer/__generated__/gql";
 import { Button, message } from "antd";
 import React from "react";
 import { useTranslation } from "react-i18next";

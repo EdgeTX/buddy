@@ -55,15 +55,6 @@ updates:
       - dependency-name: usb
       - dependency-name: graphql
       - dependency-name: snapshot-diff
-      # The codegen / graphql-tools stack breaks postinstall codegen even on
-      # in-range bumps; it has its own item (client-preset migration).
-      - dependency-name: "@graphql-codegen/*"
-      - dependency-name: "@graphql-tools/*"
-      # Playwright is pinned at 1.29.1 (via `resolutions`) together with
-      # @playwright-testing-library; its upgrade is its own item.
-      - dependency-name: playwright
-      - dependency-name: "@playwright/test"
-      - dependency-name: "@playwright-testing-library/test"
       # React 17 and TypeScript 4.9.5 stay until their own items.
       - dependency-name: react
         update-types: ["version-update:semver-major"]

@@ -12,13 +12,13 @@ generates:
     plugins:
       - typescript-apollo-client-helpers
 
-  ./src/renderer/__generated__/tag/:
+  # Typed `gql` for renderer operations. Import it from
+  # "renderer/__generated__/gql" (not from @apollo/client).
+  ./src/renderer/__generated__/gql/:
     documents:
-      - "src/renderer/**/*.{ts,tsx}":
-          noRequire: true
-      - "!**/__generated__/*.ts"
-
-    preset: gql-tag-operations
+      - "src/renderer/**/*.{ts,tsx}"
+      - "!src/renderer/**/__generated__/**"
+    preset: client
     presetConfig:
-      # define which module you want to import your gql function from
-      augmentedModuleName: "@apollo/client"
+      gqlTagName: gql
+      fragmentMasking: false

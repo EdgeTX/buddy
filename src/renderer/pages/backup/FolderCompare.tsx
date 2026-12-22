@@ -19,7 +19,8 @@ import {
   message,
 } from "antd";
 import React, { useEffect, useMemo, useState } from "react";
-import { gql, useLazyQuery, useMutation, useQuery } from "@apollo/client";
+import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
+import { gql } from "renderer/__generated__/gql";
 import { useTranslation } from "react-i18next";
 import DiffViewerModal from "./DiffViewerModal";
 

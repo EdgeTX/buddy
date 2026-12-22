@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Button, Modal, message } from "antd";
 import { PictureOutlined } from "@ant-design/icons";
-import { gql, useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client";
+import { gql } from "renderer/__generated__/gql";
 import { useTranslation } from "react-i18next";
 import { SelectedFlags } from "shared/backend/types";
 import useCloudbuildFirmwareBytes from "renderer/hooks/useCloudbuildFirmwareBytes";

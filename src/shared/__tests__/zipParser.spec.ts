@@ -1,68 +1,40 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-explicit-any */
 import { describe, it, expect } from "vitest";
-import { execSync } from "child_process";
+import { strToU8, zipSync } from "fflate";
 import { extractYamlFromZip, parseYamlFile } from "shared/zipParser";
 
 /**
  * Helper to create a ZIP buffer with model files
- * Uses a subprocess to avoid jsdom's broken fflate behavior
  */
 const createZipWithModels = (
   models: { name: string; content: string }[]
-): Buffer => {
-  const modelsJson = JSON.stringify(models);
-  const script = `
-    const fflate = require('fflate');
-    const models = JSON.parse(process.argv[1]);
-    const files = {};
-    for (const model of models) {
-      files['MODELS/' + model.name + '.yml'] = new TextEncoder().encode(model.content);
-    }
-    const zipped = fflate.zipSync(files, { level: 6 });
-    process.stdout.write(Buffer.from(zipped).toString('base64'));
-  `;
-
-  const result = execSync(
-    `node -e "${script
-      .replace(/"/g, '\\"')
-      .replace(/\n/g, " ")}" '${modelsJson}'`,
-    {
-      encoding: "utf-8",
-    }
+): Buffer =>
+  Buffer.from(
+    zipSync(
+      Object.fromEntries(
+        models.map((model) => [
+          `MODELS/${model.name}.yml`,
+          strToU8(model.content),
+        ])
+      ),
+      { level: 6 }
+    ) as Uint8Array
   );
-
-  return Buffer.from(result, "base64");
-};
 
 /**
  * Helper to create a ZIP with arbitrary files
  */
 const createZipWithFiles = (
   files: { path: string; content: string }[]
-): Buffer => {
-  const filesJson = JSON.stringify(files);
-  const script = `
-    const fflate = require('fflate');
-    const files = JSON.parse(process.argv[1]);
-    const zipFiles = {};
-    for (const file of files) {
-      zipFiles[file.path] = new TextEncoder().encode(file.content);
-    }
-    const zipped = fflate.zipSync(zipFiles, { level: 6 });
-    process.stdout.write(Buffer.from(zipped).toString('base64'));
-  `;
-
-  const result = execSync(
-    `node -e "${script
-      .replace(/"/g, '\\"')
-      .replace(/\n/g, " ")}" '${filesJson}'`,
-    {
-      encoding: "utf-8",
-    }
+): Buffer =>
+  Buffer.from(
+    zipSync(
+      Object.fromEntries(
+        files.map((file) => [file.path, strToU8(file.content)])
+      ),
+      { level: 6 }
+    ) as Uint8Array
   );
-
-  return Buffer.from(result, "base64");
-};
 
 const createModelYaml = (name: string, modelId = 1) =>
   `header:

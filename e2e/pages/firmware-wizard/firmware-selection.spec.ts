@@ -3,37 +3,32 @@ import { Readable } from "stream";
 import clipboardy from "clipboardy";
 import fs from "fs/promises";
 import path from "path";
-import { test, expect, waitFor } from "../pageTest";
+import { test, expect } from "../pageTest";
 
-test.beforeEach(async ({ queries, page }) => {
-  await (
-    await queries.findByText("Radio firmware", undefined, { timeout: 10000 })
-  ).click();
+test.beforeEach(async ({ page }) => {
+  await page
+    .getByText("Radio firmware", { exact: true })
+    .click({ timeout: 10000 });
   await page.click('.ant-tabs-tab:has-text("GitHub")');
 });
 
-test("Latest firmware is pre selected by default", async ({
-  queries,
-  page,
-}) => {
-  await (await queries.findByLabelText("Firmware version")).press("Enter");
+test("Latest firmware is pre selected by default", async ({ page }) => {
+  await page.getByLabel("Firmware version", { exact: true }).press("Enter");
 
   await page
     .locator('[role=option][aria-selected="true"]')
     .waitFor({ state: "attached" });
-  expect(await (await queries.findByText("Copy URL")).isEnabled()).toBeTruthy();
+  await expect(page.getByRole("button", { name: "Copy URL" })).toBeEnabled();
 });
 
-test("Radio model can be searched", async ({ queries, page }) => {
-  await (await queries.findByLabelText("Firmware version")).press("Enter");
-  await (
-    await queries.findByText('EdgeTX "Centurion" v2.10.6', undefined, {
-      timeout: 20000,
-    })
-  ).click();
+test("Radio model can be searched", async ({ page }) => {
+  await page.getByLabel("Firmware version", { exact: true }).press("Enter");
+  await page
+    .getByText('EdgeTX "Centurion" v2.10.6', { exact: true })
+    .click({ timeout: 20000 });
 
-  const radioSelector = await queries.findByLabelText("Radio model");
-  await radioSelector.waitForElementState("enabled");
+  const radioSelector = page.getByLabel("Radio model", { exact: true });
+  await expect(radioSelector).toBeEnabled();
   await radioSelector.click();
   await radioSelector.fill("Jumper");
   await page
@@ -41,46 +36,46 @@ test("Radio model can be searched", async ({ queries, page }) => {
     .first()
     .waitFor({ state: "attached" });
 
-  const options = await page.$$('#target_list[role=listbox] > [role="option"]');
+  const options = await page
+    .locator('#target_list[role=listbox] > [role="option"]')
+    .all();
 
   await Promise.all(
     options.map(async (option) => {
-      expect(await option.getAttribute("aria-label")).toContain("Jumper");
+      await expect(option).toHaveAttribute("aria-label", /Jumper/);
     })
   );
 });
 
 test("Flash via USB is disabled if model is not selected", async ({
-  queries,
+  page,
   browserName,
 }) => {
   test.skip(browserName !== "chromium");
   const expectFlashButtonIsDisabled = async () => {
-    expect(
-      await (await queries.getByText("Flash via USB")).isDisabled()
-    ).toBeTruthy();
+    await expect(
+      page.getByRole("button", { name: "Flash via USB" })
+    ).toBeDisabled();
   };
 
   await expectFlashButtonIsDisabled();
-  await (await queries.findByLabelText("Firmware version")).press("Enter");
-  await (
-    await queries.findByText('EdgeTX "Centurion" v2.10.6', undefined, {
-      timeout: 20000,
-    })
-  ).click();
+  await page.getByLabel("Firmware version", { exact: true }).press("Enter");
+  await page
+    .getByText('EdgeTX "Centurion" v2.10.6', { exact: true })
+    .click({ timeout: 20000 });
 
   await expectFlashButtonIsDisabled();
-  const radioSelector = await queries.findByLabelText("Radio model");
-  await radioSelector.waitForElementState("enabled");
+  const radioSelector = page.getByLabel("Radio model", { exact: true });
+  await expect(radioSelector).toBeEnabled();
 
   await expectFlashButtonIsDisabled();
 
   await radioSelector.click();
-  await (await queries.findByText("Flysky NV14")).click();
+  await page.getByText("Flysky NV14", { exact: true }).click();
 
-  expect(
-    await (await queries.getByText("Flash via USB")).isEnabled()
-  ).toBeTruthy();
+  await expect(
+    page.getByRole("button", { name: "Flash via USB" })
+  ).toBeEnabled();
 });
 
 const streamToString = (stream: Readable): Promise<string> => {
@@ -112,25 +107,23 @@ const streamToString = (stream: Readable): Promise<string> => {
     },
   },
 ].forEach(({ testCase, radioName, expected }) => {
-  test(testCase, async ({ queries, page, isElectron, tempDownloadDir }) => {
-    await (await queries.findByLabelText("Firmware version")).press("Enter");
-    await (
-      await queries.findByText('EdgeTX "Centurion" v2.10.6', undefined, {
-        timeout: 20000,
-      })
-    ).click();
+  test(testCase, async ({ page, isElectron, tempDownloadDir }) => {
+    await page.getByLabel("Firmware version", { exact: true }).press("Enter");
+    await page
+      .getByText('EdgeTX "Centurion" v2.10.6', { exact: true })
+      .click({ timeout: 20000 });
 
-    const radioSelector = await queries.findByLabelText("Radio model");
-    await radioSelector.waitForElementState("enabled");
+    const radioSelector = page.getByLabel("Radio model", { exact: true });
+    await expect(radioSelector).toBeEnabled();
 
     await radioSelector.click();
-    await (await queries.findByText(radioName)).click();
+    await page.getByText(radioName, { exact: true }).click();
 
     const [download] = await Promise.all([
       // Start waiting for the download
       !isElectron ? page.waitForEvent("download") : undefined,
       // Perform the action that initiates download
-      (await queries.getByText("Download file")).click(),
+      page.getByRole("button", { name: "Download file" }).click(),
     ]);
 
     // In browser we can use the download event
@@ -142,35 +135,39 @@ const streamToString = (stream: Readable): Promise<string> => {
     } else {
       // In electron we have to read the download path
       const expectedFilePath = path.join(tempDownloadDir, expected.fileName);
-      await waitFor(async () => {
-        expect(md5((await fs.readFile(expectedFilePath)).toString())).toBe(
-          expected.fileHash
-        );
-      });
+      await expect
+        .poll(async () =>
+          md5(
+            await fs
+              .readFile(expectedFilePath)
+              .then((data) => data.toString())
+              .catch(() => "")
+          )
+        )
+        .toBe(expected.fileHash);
     }
   });
 });
 
 test("Copy URL button copies a link to the selected firmware", async ({
-  queries,
   page,
   isLinux,
   isElectron,
   browserName,
 }) => {
   test.skip(browserName !== "chromium");
-  await (await queries.findByLabelText("Firmware version")).press("Enter");
+  await page.getByLabel("Firmware version", { exact: true }).press("Enter");
   await page
     .locator(".ant-select-item-option[title='EdgeTX \"Centurion\" v2.10.6']")
     .click();
 
-  const radioSelector = await queries.findByLabelText("Radio model");
-  await radioSelector.waitForElementState("enabled");
+  const radioSelector = page.getByLabel("Radio model", { exact: true });
+  await expect(radioSelector).toBeEnabled();
 
   await radioSelector.click();
-  await (await queries.findByText("FrSky Horus X10")).click();
+  await page.getByText("FrSky Horus X10", { exact: true }).click();
 
-  await (await queries.getByText("Copy URL")).click();
+  await page.getByRole("button", { name: "Copy URL" }).click();
 
   if (isLinux && !isElectron) {
     await page.context().grantPermissions(["clipboard-read"]);

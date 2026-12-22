@@ -1,4 +1,4 @@
-import { expect, test, waitFor } from "./pageTest";
+import { expect, test } from "./pageTest";
 
 test.afterEach(async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
@@ -6,39 +6,31 @@ test.afterEach(async ({ page }) => {
 
 test("shows a compatibility notice for unsupported browsers", async ({
   page,
-  queries,
   browserName,
 }) => {
   test.skip(browserName === "chromium");
   await page.reload();
-  const modal = await queries.findByText(
-    "Your browser doesn't support EdgeTX Buddy"
-  );
-  await waitFor(async () => {
-    expect(await modal.isVisible()).toBeTruthy();
+  const modal = page.getByText("Your browser doesn't support EdgeTX Buddy", {
+    exact: true,
   });
+  await expect(modal).toBeVisible();
 
-  await (
-    await queries.findByLabelText("Close", { selector: "button" })
-  ).click();
+  await page.getByRole("button", { name: "Close" }).click();
 
-  await waitFor(async () => {
-    expect(await modal.isVisible()).toBeFalsy();
-  });
+  await expect(modal).toBeHidden();
 });
 
 test("compatibility dialog in unsupported browsers can be set to never show again", async ({
   page,
-  queries,
   browserName,
 }) => {
   test.skip(browserName === "chromium");
   await page.reload();
-  await (await queries.getByLabelText("Don't show again")).click();
+  await page.getByLabel("Don't show again", { exact: true }).click();
 
   await page.reload();
-  await queries.findByText("Radio firmware");
-  expect(
-    await queries.queryByText("Your browser doesn't support EdgeTX Buddy")
-  ).toBeFalsy();
+  await expect(page.getByText("Radio firmware", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Your browser doesn't support EdgeTX Buddy", { exact: true })
+  ).toHaveCount(0);
 });

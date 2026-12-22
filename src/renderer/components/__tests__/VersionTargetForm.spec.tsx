@@ -3,8 +3,6 @@ import { render } from "test-utils/testing-library";
 import VersionTargetForm from "renderer/components/VersionTargetForm";
 import { fireEvent, screen } from "@testing-library/react";
 
-import snapshotDiff from "snapshot-diff";
-
 const onChanged = vitest.fn();
 
 const getProps = ({
@@ -181,7 +179,7 @@ describe("<VersionTargetForm />", () => {
   });
 
   it("should render the version placeholder given", () => {
-    const { rerender, asFragment } = render(
+    const { rerender } = render(
       <VersionTargetForm
         {...getProps({
           placeholders: false,
@@ -189,7 +187,10 @@ describe("<VersionTargetForm />", () => {
       />
     );
 
-    const before = asFragment();
+    expect(screen.getByText("Select firmware version")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Some placeholder for version")
+    ).not.toBeInTheDocument();
 
     rerender(
       <VersionTargetForm
@@ -199,29 +200,16 @@ describe("<VersionTargetForm />", () => {
       />
     );
 
-    expect(snapshotDiff(before, asFragment())).toMatchInlineSnapshot(`
-      "Snapshot Diff:
-      - First value
-      + Second value
-
-      @@ -52,11 +52,11 @@
-                          />
-                        </span>
-                        <span
-                          class="ant-select-selection-placeholder"
-                        >
-      -                   Select firmware version
-      +                   Some placeholder for version
-                        </span>
-                      </div>
-                      <span
-                        aria-hidden="true"
-                        class="ant-select-arrow""
-    `);
+    expect(
+      screen.queryByText("Select firmware version")
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Some placeholder for version")
+    ).toBeInTheDocument();
   });
 
   it("should render the target placeholder given", () => {
-    const { rerender, asFragment } = render(
+    const { rerender } = render(
       <VersionTargetForm
         {...getProps({
           selectedVersion: "some-versionid",
@@ -230,7 +218,10 @@ describe("<VersionTargetForm />", () => {
       />
     );
 
-    const before = asFragment();
+    expect(screen.getByText("Select radio model")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Some placeholder for version")
+    ).not.toBeInTheDocument();
 
     rerender(
       <VersionTargetForm
@@ -241,24 +232,9 @@ describe("<VersionTargetForm />", () => {
       />
     );
 
-    expect(snapshotDiff(before, asFragment())).toMatchInlineSnapshot(`
-      "Snapshot Diff:
-      - First value
-      + Second value
-
-      @@ -173,11 +173,11 @@
-                          />
-                        </span>
-                        <span
-                          class="ant-select-selection-placeholder"
-                        >
-      -                   Select radio model
-      +                   Some placeholder for version
-                        </span>
-                      </div>
-                      <span
-                        aria-hidden="true"
-                        class="ant-select-arrow""
-    `);
+    expect(screen.queryByText("Select radio model")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Some placeholder for version")
+    ).toBeInTheDocument();
   });
 });

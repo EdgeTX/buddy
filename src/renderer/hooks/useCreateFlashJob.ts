@@ -1,4 +1,5 @@
-import { gql, useApolloClient } from "@apollo/client";
+import { useApolloClient } from "@apollo/client";
+import { gql } from "renderer/__generated__/gql";
 import { useCallback, useMemo, useState } from "react";
 
 const createQuery = gql(/* GraphQL */ `
