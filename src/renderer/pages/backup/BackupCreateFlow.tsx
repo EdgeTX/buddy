@@ -24,6 +24,7 @@ import checks from "renderer/compatibility/checks";
 import { useTranslation } from "react-i18next";
 import legacyDownload from "js-file-download";
 import { delay } from "shared/tools";
+import FolderCompare from "./FolderCompare";
 
 const notAvailable = !environment.isElectron && !checks.hasFilesystemApi;
 
@@ -40,7 +41,7 @@ const BackupCreateFlow: React.FC = () => {
   const [creating, setCreating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [downloadFormat, setDownloadFormat] = useState<
-    "etx" | "zip" | "individual"
+    "etx" | "zip" | "individual" | "folder"
   >("etx");
   const [includeLabels, setIncludeLabels] = useState(false);
 
@@ -251,7 +252,8 @@ const BackupCreateFlow: React.FC = () => {
       const fileName = `backup-${timestamp}.${extension}`;
 
       // For .etx format, always include labels when the radio has them (Companion compatibility)
-      const { hasLabels } = directoryData as { hasLabels?: boolean };
+      const hasLabels = (directoryData as { hasLabels?: boolean } | undefined)
+        ?.hasLabels;
       const effectiveIncludeLabels =
         downloadFormat === "etx" && hasLabels ? true : includeLabels;
 
@@ -379,48 +381,25 @@ const BackupCreateFlow: React.FC = () => {
     >
       {sdCardSelectionArea}
 
-      {directory && availableModels.length > 0 && (
-        <Card style={{ width: "100%" }} title={t(`Select models to backup`)}>
+      {directory && (
+        <Card
+          style={{ width: "100%" }}
+          title={
+            downloadFormat === "folder"
+              ? t(`Folder compare`)
+              : t(`Select models to backup`)
+          }
+        >
           <div style={{ marginBottom: "16px" }}>
-            <Checkbox
-              checked={
-                selectedModels.length === availableModels.length &&
-                availableModels.length > 0
-              }
-              indeterminate={
-                selectedModels.length > 0 &&
-                selectedModels.length < availableModels.length
-              }
-              onChange={(e) => handleSelectAll(e.target.checked)}
-            >
-              {t(`Select all`)}
-            </Checkbox>
-          </div>
-
-          <List
-            bordered
-            style={{ maxHeight: "300px", overflowY: "auto" }}
-            dataSource={availableModels}
-            renderItem={(model: ModelInfo) => (
-              <List.Item>
-                <Checkbox
-                  checked={selectedModels.includes(model.fileName)}
-                  onChange={(e) =>
-                    handleModelToggle(model.fileName, e.target.checked)
-                  }
-                >
-                  {model.displayName}
-                </Checkbox>
-              </List.Item>
-            )}
-          />
-
-          <div style={{ marginTop: "16px" }}>
             <Typography.Text strong>{t(`Export format`)}</Typography.Text>
             <Radio.Group
               value={downloadFormat}
               onChange={(e: RadioChangeEvent) => {
-                const value = e.target.value as "etx" | "zip" | "individual";
+                const value = e.target.value as
+                  | "etx"
+                  | "zip"
+                  | "individual"
+                  | "folder";
                 setDownloadFormat(value);
               }}
               style={{ display: "block", marginTop: "8px" }}
@@ -431,51 +410,101 @@ const BackupCreateFlow: React.FC = () => {
                 </Radio>
                 <Radio value="zip">{t(`Single .zip file`)}</Radio>
                 <Radio value="individual">{t(`Individual .yml files`)}</Radio>
+                <Radio value="folder">
+                  {t(`Folder compare (update a local folder or git clone)`)}
+                </Radio>
               </Space>
             </Radio.Group>
           </div>
 
-          {(directoryData as { hasLabels?: boolean }).hasLabels && (
-            <div style={{ marginTop: "16px" }}>
-              {downloadFormat === "etx" ? (
-                <Tooltip
-                  title={t(
-                    "labels.yml is always included in .etx backups for Companion compatibility"
-                  )}
-                >
-                  <Checkbox checked disabled>
-                    {t(`Include labels.yml file`)}
-                  </Checkbox>
-                </Tooltip>
-              ) : (
-                <Checkbox
-                  checked={includeLabels}
-                  onChange={(e) => setIncludeLabels(e.target.checked)}
-                >
-                  {t(`Include labels.yml file`)}
-                </Checkbox>
-              )}
-            </div>
+          {downloadFormat === "folder" && (
+            <FolderCompare sdcardDirectoryId={directory} />
           )}
+          {downloadFormat !== "folder" && availableModels.length === 0 && (
+            <Typography.Text type="secondary">
+              {t(`No models found`)}
+            </Typography.Text>
+          )}
+          {downloadFormat !== "folder" && availableModels.length > 0 && (
+            <>
+              <div style={{ marginBottom: "16px" }}>
+                <Checkbox
+                  checked={
+                    selectedModels.length === availableModels.length &&
+                    availableModels.length > 0
+                  }
+                  indeterminate={
+                    selectedModels.length > 0 &&
+                    selectedModels.length < availableModels.length
+                  }
+                  onChange={(e) => handleSelectAll(e.target.checked)}
+                >
+                  {t(`Select all`)}
+                </Checkbox>
+              </div>
 
-          <div style={{ marginTop: "16px" }}>
-            <Button
-              type="primary"
-              icon={<DownloadOutlined />}
-              onClick={handleCreateBackup}
-              disabled={selectedModels.length === 0 || creating}
-              loading={creating}
-              block
-            >
-              {t(`Create backup`)} ({selectedModels.length} {t(`models`)})
-            </Button>
-          </div>
+              <List
+                bordered
+                style={{ maxHeight: "300px", overflowY: "auto" }}
+                dataSource={availableModels}
+                renderItem={(model: ModelInfo) => (
+                  <List.Item>
+                    <Checkbox
+                      checked={selectedModels.includes(model.fileName)}
+                      onChange={(e) =>
+                        handleModelToggle(model.fileName, e.target.checked)
+                      }
+                    >
+                      {model.displayName}
+                    </Checkbox>
+                  </List.Item>
+                )}
+              />
 
-          {creating && (
-            <div style={{ marginTop: "16px" }}>
-              <Typography.Text>{t(`Creating backup...`)}</Typography.Text>
-              <Progress percent={progress} status="active" />
-            </div>
+              {(directoryData as { hasLabels?: boolean } | undefined)
+                ?.hasLabels && (
+                <div style={{ marginTop: "16px" }}>
+                  {downloadFormat === "etx" ? (
+                    <Tooltip
+                      title={t(
+                        "labels.yml is always included in .etx backups for Companion compatibility"
+                      )}
+                    >
+                      <Checkbox checked disabled>
+                        {t(`Include labels.yml file`)}
+                      </Checkbox>
+                    </Tooltip>
+                  ) : (
+                    <Checkbox
+                      checked={includeLabels}
+                      onChange={(e) => setIncludeLabels(e.target.checked)}
+                    >
+                      {t(`Include labels.yml file`)}
+                    </Checkbox>
+                  )}
+                </div>
+              )}
+
+              <div style={{ marginTop: "16px" }}>
+                <Button
+                  type="primary"
+                  icon={<DownloadOutlined />}
+                  onClick={handleCreateBackup}
+                  disabled={selectedModels.length === 0 || creating}
+                  loading={creating}
+                  block
+                >
+                  {t(`Create backup`)} ({selectedModels.length} {t(`models`)})
+                </Button>
+              </div>
+
+              {creating && (
+                <div style={{ marginTop: "16px" }}>
+                  <Typography.Text>{t(`Creating backup...`)}</Typography.Text>
+                  <Progress percent={progress} status="active" />
+                </div>
+              )}
+            </>
           )}
         </Card>
       )}

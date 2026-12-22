@@ -10,6 +10,9 @@ type DiffViewerModalProps = {
   existingContent: string;
   backupContent: string;
   onClose: () => void;
+  title?: string;
+  existingLabel?: string;
+  backupLabel?: string;
 };
 
 const DiffContainer = styled.div`
@@ -69,6 +72,9 @@ const DiffViewerModal: React.FC<DiffViewerModalProps> = ({
   existingContent,
   backupContent,
   onClose,
+  title,
+  existingLabel,
+  backupLabel,
 }) => {
   const { t } = useTranslation("backup");
 
@@ -106,7 +112,7 @@ const DiffViewerModal: React.FC<DiffViewerModalProps> = ({
       title={
         <span>
           <SwapOutlined style={{ marginRight: 8 }} />
-          {t(`Compare model versions`)}: {modelName}
+          {title ?? t(`Compare model versions`)}: {modelName}
         </span>
       }
       visible={visible}
@@ -122,14 +128,18 @@ const DiffViewerModal: React.FC<DiffViewerModalProps> = ({
 
       <DiffContainer>
         <ContentPanel>
-          <PanelHeader>{t(`Current version (on SD card)`)}</PanelHeader>
+          <PanelHeader>
+            {existingLabel ?? t(`Current version (on SD card)`)}
+          </PanelHeader>
           <CodeBlock>
             {renderContentWithHighlight(existingContent, backupContent)}
           </CodeBlock>
         </ContentPanel>
 
         <ContentPanel>
-          <PanelHeader>{t(`Backup version (to restore)`)}</PanelHeader>
+          <PanelHeader>
+            {backupLabel ?? t(`Backup version (to restore)`)}
+          </PanelHeader>
           <CodeBlock>
             {renderContentWithHighlight(backupContent, existingContent)}
           </CodeBlock>
