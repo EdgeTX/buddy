@@ -1,12 +1,20 @@
 name: pipeline
 
+# Changes that only touch the docs don't need a build, or a new release. GitHub
+# doesn't apply paths-ignore to tags, so version tags always run.
 on:
   push:
     branches:
       - main
     tags:
       - "v*"
+    paths-ignore:
+      - "**/*.md"
+      - ".github/media/**"
   pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - ".github/media/**"
 
 jobs:
   lint:
