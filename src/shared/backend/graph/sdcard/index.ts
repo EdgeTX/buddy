@@ -1,6 +1,10 @@
 import * as uuid from "uuid";
 import { GraphQLError } from "graphql";
 import config from "shared/backend/config";
+import {
+  fetchRelease,
+  fetchReleases,
+} from "shared/backend/services/githubReleases";
 import { arrayFromAsync, findAsync } from "shared/tools";
 import { isArrayOf, isNotUndefined, isString } from "type-guards";
 import semver from "semver";
@@ -195,12 +199,10 @@ builder.queryType({
     edgeTxSdcardPackReleases: t.field({
       type: [EdgeTxSdcardPackRelease],
       resolve: async (_, __, { github }) => {
-        const releases = (
-          await github("GET /repos/{owner}/{repo}/releases", {
-            owner: config.github.organization,
-            repo: config.github.repos.sdcard,
-          })
-        ).data;
+        const releases = await fetchReleases(
+          github,
+          config.github.repos.sdcard
+        );
 
         return releases.map((release) => ({
           id: release.tag_name,
@@ -220,13 +222,11 @@ builder.queryType({
         id: t.arg.id({ required: true }),
       },
       resolve: async (_, { id }, { github }) => {
-        const release = (
-          await github("GET /repos/{owner}/{repo}/releases/tags/{tag}", {
-            owner: config.github.organization,
-            repo: config.github.repos.sdcard,
-            tag: id.toString(),
-          }).catch(() => ({ data: undefined }))
-        ).data;
+        const release = await fetchRelease(
+          github,
+          id.toString(),
+          config.github.repos.sdcard
+        ).catch(() => undefined);
 
         // TODO: enable this for non testing
         if (!release && process.env.NODE_ENV === "test") {
@@ -271,12 +271,10 @@ builder.queryType({
     edgeTxSoundsReleases: t.field({
       type: [EdgeTxSoundsRelease],
       resolve: async (_, __, { github }) => {
-        const releases = (
-          await github("GET /repos/{owner}/{repo}/releases", {
-            owner: config.github.organization,
-            repo: config.github.repos.sounds,
-          })
-        ).data;
+        const releases = await fetchReleases(
+          github,
+          config.github.repos.sounds
+        );
 
         return releases.map((release) => ({
           id: release.tag_name,
@@ -303,12 +301,10 @@ builder.queryType({
         isPrerelease: t.arg.boolean({ required: true }),
       },
       resolve: async (_, { forPack, id, isPrerelease }, { github }) => {
-        const releases = (
-          await github("GET /repos/{owner}/{repo}/releases", {
-            owner: config.github.organization,
-            repo: config.github.repos.sounds,
-          })
-        ).data;
+        const releases = await fetchReleases(
+          github,
+          config.github.repos.sounds
+        );
 
         if (!id && !forPack) {
           throw new GraphQLError("No queries given");
@@ -548,17 +544,16 @@ builder.mutationType({
           await Promise.all([
             sounds &&
               sounds.ids.length > 0 &&
-              context
-                .github("GET /repos/{owner}/{repo}/releases/tags/{tag}", {
-                  owner: config.github.organization,
-                  repo: config.github.repos.sounds,
-                  tag: sounds.version,
-                })
-                .then(({ data }) =>
+              fetchRelease(
+                context.github,
+                sounds.version,
+                config.github.repos.sounds
+              )
+                .then((release) =>
                   sounds.ids
                     .map(
                       (soundId) =>
-                        data.assets.find(
+                        release?.assets.find(
                           (asset) =>
                             extractSoundsId(asset.name) ===
                             (ISO_TO_SOUND_NAMES[soundId] ?? soundId)
@@ -573,16 +568,16 @@ builder.mutationType({
                   return urls;
                 }),
             pack &&
-              context
-                .github("GET /repos/{owner}/{repo}/releases/tags/{tag}", {
-                  owner: config.github.organization,
-                  repo: config.github.repos.sdcard,
-                  tag: pack.version.toString(),
-                })
+              fetchRelease(
+                context.github,
+                pack.version.toString(),
+                config.github.repos.sdcard
+              )
                 .then(
-                  ({ data }) =>
-                    data.assets.find((asset) => asset.name === requiredPackName)
-                      ?.browser_download_url
+                  (release) =>
+                    release?.assets.find(
+                      (asset) => asset.name === requiredPackName
+                    )?.browser_download_url
                 )
                 .then((url) => {
                   if (!url) {
