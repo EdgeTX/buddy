@@ -71,6 +71,19 @@ describe("githubReleases", () => {
     expect(await fetchRelease(github, "v0.0.0")).toBeUndefined();
   });
 
+  it("should keep each repo's releases apart", async () => {
+    const { github, request } = createGithub();
+
+    await fetchReleases(github);
+    await fetchReleases(github, "edgetx-sdcard");
+    await fetchRelease(github, "v2.12.6", "edgetx-sdcard");
+
+    expect(request.mock.calls).toEqual([
+      [LIST, { owner: "EdgeTX", repo: "edgetx" }],
+      [LIST, { owner: "EdgeTX", repo: "edgetx-sdcard" }],
+    ]);
+  });
+
   it("should not remember failures", async () => {
     const { github, request } = createGithub();
     const limited = Object.assign(new Error("rate limited"), { status: 403 });

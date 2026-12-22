@@ -4,7 +4,7 @@ import {
   UsbOutlined,
   FolderOutlined,
 } from "@ant-design/icons";
-import { Button, Typography, Divider, Tooltip, Alert } from "antd";
+import { Button, Typography, Divider, Tooltip } from "antd";
 import React from "react";
 import {
   FullHeightCentered,
@@ -61,15 +61,6 @@ const SelectSdcardScreen: React.FC = () => {
   return (
     <Container>
       <FullHeightCentered style={{ flex: 1, alignItems: "center" }}>
-        <Alert
-          type="warning"
-          showIcon
-          style={{ maxWidth: "500px", paddingBottom: 16 }}
-          message={t(`The SD card editor is still in development`)}
-          description={t(
-            `You may notice missing features or bugs, it's recommended to continue using Flasher as your main SD Card tool`
-          )}
-        />
         <FullHeight
           style={{
             margin: "16px",

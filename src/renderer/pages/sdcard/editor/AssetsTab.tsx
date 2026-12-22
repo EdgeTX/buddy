@@ -14,6 +14,7 @@ import {
 } from "antd";
 import React from "react";
 import VersionTargetForm from "renderer/components/VersionTargetForm";
+import { useTranslation } from "react-i18next";
 import useQueryParams from "renderer/hooks/useQueryParams";
 import useVersionFilters from "renderer/hooks/useVersionFilters";
 import {
@@ -50,6 +51,7 @@ const Container = styled.div`
 `;
 
 const AssetsTab: React.FC<{ directoryId: string }> = ({ directoryId }) => {
+  const { t } = useTranslation("sdcard");
   const { parseParam, updateParams } = useQueryParams<
     | "packVersion"
     | "packTarget"
@@ -193,7 +195,9 @@ const AssetsTab: React.FC<{ directoryId: string }> = ({ directoryId }) => {
   const sortedTargets = useSorted(selectedPack?.targets, (t1, t2) =>
     t1.name.localeCompare(t2.name)
   );
-  const selectedTarget = selectedPack?.targets.find((t) => t.id === packTarget);
+  const selectedTarget = selectedPack?.targets.find(
+    (target) => target.id === packTarget
+  );
   const selectedSounds = [soundsId];
   const foundSoundsVersion = sdcardSoundsQuery.data?.edgeTxSoundsRelease?.id;
 
@@ -254,6 +258,8 @@ const AssetsTab: React.FC<{ directoryId: string }> = ({ directoryId }) => {
                   versions={{
                     available: availablePacks,
                     selectedId: selectedPack?.id,
+                    loading: sdcardPacksQuery.loading,
+                    error: !!sdcardPacksQuery.error,
                   }}
                   targets={{
                     available: sortedTargets,
@@ -285,7 +291,7 @@ const AssetsTab: React.FC<{ directoryId: string }> = ({ directoryId }) => {
                 }}
                 bodyStyle={{ height: "100%", padding: 0 }}
               >
-                {selectedPack ? (
+                {selectedPack && !sdcardSoundsQuery.error ? (
                   <List
                     size="large"
                     style={{ height: "100%" }}
@@ -340,7 +346,11 @@ const AssetsTab: React.FC<{ directoryId: string }> = ({ directoryId }) => {
                       }}
                       image={<ExclamationCircleOutlined />}
                       description={
-                        <p>Select SD Card version to see available sounds</p>
+                        <p>
+                          {sdcardSoundsQuery.error
+                            ? t(`Could not load sounds`)
+                            : "Select SD Card version to see available sounds"}
+                        </p>
                       }
                     />
                   </FullHeightCentered>
