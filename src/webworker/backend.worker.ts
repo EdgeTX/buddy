@@ -1,5 +1,5 @@
 // EXECUTES IN A WEB WORKER
-/* eslint-disable no-restricted-globals */
+
 import {
   createBusLinkBackend,
   createSchemaExecutor,

@@ -138,8 +138,7 @@ const BackupCreateFlow: React.FC = () => {
   );
 
   const directoryData = directoryInfo?.sdcardModelsDirectory;
-  const availableModels: ModelInfo[] = (modelsData?.sdcardModelsWithNames ??
-    []) as ModelInfo[];
+  const availableModels: ModelInfo[] = modelsData?.sdcardModelsWithNames ?? [];
 
   const handleSelectDirectory = (): void => {
     void selectDirectory().then((result) => {

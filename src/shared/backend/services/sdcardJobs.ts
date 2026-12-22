@@ -362,7 +362,7 @@ const writeAssets = async (
           async (prev, directory) =>
             prev.then(async (parentDirectory) => {
               // We will eventually break or crash
-              // eslint-disable-next-line no-constant-condition
+
               while (true) {
                 try {
                   // This has to be done in a while loop

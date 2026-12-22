@@ -341,9 +341,9 @@ export const cancelJob = (jobId: string): void => {
 export const flash = async (
   jobId: string,
   connection: WebDFU,
-  firmware: ArrayBuffer,
-  startAddress?: number | undefined,
-  isBootloader?: boolean | undefined
+  firmware: ArrayBuffer | Uint8Array,
+  startAddress?: number,
+  isBootloader?: boolean
 ): Promise<void> => {
   const options = startAddress ? { startAddress, reboot: false } : undefined;
   const process = connection.write(

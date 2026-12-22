@@ -15,12 +15,13 @@ type FunctionRequestType<A extends unknown[]> = {
   args: { id: number; args: A };
 };
 
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+type AsPromise<T> = T extends Promise<unknown> ? T : Promise<T>;
+
 const waitForResponse = <T>(
   workerSelf: typeof globalThis,
   requestType: string,
   requestId: number
-) =>
+): AsPromise<T> =>
   new Promise<T>((resolve, reject) => {
     const listener = (message: MessageEvent<unknown>): void => {
       if (
@@ -42,7 +43,7 @@ const waitForResponse = <T>(
     };
 
     workerSelf.addEventListener("message", listener);
-  }) as T extends Promise<unknown> ? T : Promise<T>;
+  }) as AsPromise<T>;
 
 let incrementedId = 0;
 
@@ -57,13 +58,18 @@ const getCallId = (): number => {
  * so that it can be called cross boundary. The returned result
  * is sent back to the caller in the web worker
  */
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export const createCrossBoundryFunction = <
-  F extends (...args: never[]) => unknown | Promise<unknown>
+  F extends (...args: never[]) => unknown
 >(
   name: string,
   handler: F
-) => {
+): {
+  call: (
+    workerSelf: typeof globalThis,
+    ...params: Parameters<F>
+  ) => AsPromise<ReturnType<F>>;
+  listen: (worker: Worker) => void;
+} => {
   type Return = ReturnType<F>;
   type Params = Parameters<F>;
 
@@ -74,8 +80,8 @@ export const createCrossBoundryFunction = <
       workerSelf.postMessage({
         type,
         args: { args: params, id },
-      } as FunctionRequestType<Params>);
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      });
+
       return waitForResponse<Return>(workerSelf, type, id);
     },
     listen: (worker: Worker) => {
@@ -91,12 +97,12 @@ export const createCrossBoundryFunction = <
                 id: request.args.id,
                 data: response,
               },
-            } as FunctionResponseType<Return>);
+            });
           } catch (e) {
             worker.postMessage({
               type,
               args: { id: request.args.id, error: e as Error },
-            } as FunctionResponseType<Return>);
+            });
           }
         }
       });

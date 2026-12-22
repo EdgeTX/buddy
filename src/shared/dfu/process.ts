@@ -1,5 +1,5 @@
-/* eslint-disable functional/no-class */
 /* eslint-disable max-classes-per-file */
+/* eslint-disable functional/no-classes */
 import { createNanoEvents } from "nanoevents";
 import type { Emitter, EventsMap } from "nanoevents";
 

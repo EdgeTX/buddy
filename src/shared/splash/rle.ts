@@ -8,7 +8,7 @@
  * Longer runs are split into consecutive groups of at most 257.
  */
 
-// eslint-disable-next-line functional/no-class
+// eslint-disable-next-line functional/no-classes
 export class RleDecodeError extends Error {}
 
 const RUN_COUNT_MAX = 255;

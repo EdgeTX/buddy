@@ -75,7 +75,8 @@ export function dither(
     if (x < 0 || x >= width || y < 0 || y >= height) {
       return;
     }
-    buffer[y * width + x] += error * weight;
+    const idx = y * width + x;
+    buffer[idx] = (buffer[idx] ?? 0) + error * weight;
   };
 
   for (let y = 0; y < height; y += 1) {

@@ -72,8 +72,7 @@ export const fetchTargetsManifest = async (
     })();
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  return targetManifestCache[tag]!;
+  return targetManifestCache[tag];
 };
 
 export const downloadContents = async (

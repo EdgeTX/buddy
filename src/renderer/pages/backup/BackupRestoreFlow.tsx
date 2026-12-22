@@ -215,15 +215,7 @@ const BackupRestoreFlow: React.FC = () => {
             },
           });
 
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-          const collisionData = collisionResult.data?.checkModelCollisions as
-            | {
-                fileName: string;
-                displayName: string;
-                existingContent: string;
-                backupContent: string;
-              }[]
-            | undefined;
+          const collisionData = collisionResult.data?.checkModelCollisions;
 
           if (collisionData && collisionData.length > 0) {
             // Generate available slot names for model collisions only
@@ -291,7 +283,7 @@ const BackupRestoreFlow: React.FC = () => {
     const zipped = zipSync(files, {
       level: 6,
       mtime: new Date(),
-    }) as Uint8Array;
+    });
 
     // Convert to base64
     const base64 = btoa(String.fromCharCode(...zipped));
@@ -305,7 +297,6 @@ const BackupRestoreFlow: React.FC = () => {
         },
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access
       return result.data?.registerLocalBackup.id ?? null;
     } catch (error) {
       return null;
@@ -339,7 +330,7 @@ const BackupRestoreFlow: React.FC = () => {
       const zipped = zipSync(files, {
         level: 6,
         mtime: new Date(),
-      }) as Uint8Array;
+      });
 
       // Convert to base64
       const base64 = btoa(String.fromCharCode(...zipped));
@@ -352,7 +343,6 @@ const BackupRestoreFlow: React.FC = () => {
         },
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access
       return result.data?.registerLocalBackup.id ?? "";
     };
 

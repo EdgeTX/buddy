@@ -42,8 +42,7 @@ const backupBundle = async (url: string): Promise<ZipInfoRaw> => {
             .then((buffer) => new Blob([buffer]));
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        return backupBundleBlobs[url]!;
+        return backupBundleBlobs[url];
       })()
     : new ZipHTTPRangeReader(url);
 
@@ -83,8 +82,8 @@ export const backupTargets = async (
   }
 
   // We have to have just assigned this
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  return backupTargetsCache[backupBundleUrl]!;
+
+  return backupTargetsCache[backupBundleUrl];
 };
 
 const backupFileNameToId = (fileName: string): string => {
@@ -720,7 +719,10 @@ export const createBackupFromDirectory = async (
       if (options.selectedModels) {
         // Filter labels data to only include selected models
         const filteredLabels: Record<string, unknown> = {
+          // Also replaces empty values and 0, which "??" would keep
+
           Labels: labelsData.Labels || {},
+
           Sort: labelsData.Sort || 1,
           Models: {},
         };
@@ -761,7 +763,7 @@ export const createBackupFromDirectory = async (
     const zipped = fflate.zipSync(files, {
       level: 6,
       mtime: new Date(),
-    }) as Uint8Array;
+    });
 
     return Buffer.from(zipped);
   } catch (error) {
@@ -821,7 +823,10 @@ export const downloadIndividualModels = async (
 
         // Filter labels to only include selected models
         const filteredLabels: Record<string, unknown> = {
+          // Also replaces empty values and 0, which "??" would keep
+
           Labels: labelsData.Labels || {},
+
           Sort: labelsData.Sort || 1,
           Models: {},
         };

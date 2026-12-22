@@ -181,7 +181,7 @@ export const DownloadFirmwareTimeline: React.FC<Props> = ({ state }) => {
 
   const lastStepCompleted =
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    state[stageConfigs[stageConfigs.length - 1]!.stage]!.completed;
+    state[stageConfigs[stageConfigs.length - 1]!.stage].completed;
   const minStepHeight = !lastStepCompleted ? 80 : 60;
   return (
     <Steps

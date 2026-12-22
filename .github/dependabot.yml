@@ -38,6 +38,7 @@ updates:
       typescript-eslint:
         applies-to: version-updates
         patterns:
+          - typescript-eslint
           - "@typescript-eslint/*"
       npm-minor-patch:
         applies-to: version-updates
@@ -45,7 +46,7 @@ updates:
         patterns: ["*"]
     ignore:
       # TEMPORARY: no major updates until the Phase 4 framework upgrades
-      # (React 18, TS 5 + ESLint flat config, antd, Apollo, Vite) land. Most
+      # (React 18, antd, Apollo, Vite) land. Most
       # current majors can't pass before then. Remove this entry when they
       # have (tracked on project #14).
       - dependency-name: "*"
@@ -55,7 +56,7 @@ updates:
       - dependency-name: usb
       - dependency-name: graphql
       - dependency-name: snapshot-diff
-      # React 17 and TypeScript 4.9.5 stay until their own items.
+      # React 17 stays until its own item.
       - dependency-name: react
         update-types: ["version-update:semver-major"]
       - dependency-name: react-dom
@@ -64,6 +65,8 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/react-dom"
         update-types: ["version-update:semver-major"]
+      # TypeScript minors can break the build, and typescript-eslint only
+      # supports a set range (below 6.1 today), so bump it by hand.
       - dependency-name: typescript
         update-types:
           - "version-update:semver-major"
@@ -71,8 +74,7 @@ updates:
       # CI and the app run on Node 24.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # Storybook is capped at 10.6.x (webpack5 builder); 11 needs React 18
-      # and TS 5.9.
+      # Storybook is capped at 10.6.x (webpack5 builder); 11 needs React 18.
       - dependency-name: storybook
         versions: [">=10.7.0"]
       - dependency-name: "@storybook/*"

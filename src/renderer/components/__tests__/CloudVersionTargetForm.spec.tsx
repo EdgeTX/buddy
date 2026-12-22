@@ -82,7 +82,7 @@ describe("CloudVersionTargetForm", () => {
       document.querySelectorAll(
         ".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option-content"
       )
-    ).map((el) => el.textContent ?? "");
+    ).map((el) => el.textContent);
 
   test("lists flag names in natural order", () => {
     render(

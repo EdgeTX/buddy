@@ -109,7 +109,7 @@ const cloudTargets = {
 const renderedFlags = async (): Promise<unknown> => {
   const el = await screen.findByTestId("flags");
   await vi.waitFor(() => expect(el.textContent).not.toBe(""));
-  return JSON.parse(el.textContent ?? "") as unknown;
+  return JSON.parse(el.textContent) as unknown;
 };
 
 describe("<CloudFirmwareReleasesPicker />", () => {

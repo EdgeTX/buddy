@@ -3,7 +3,6 @@ import { createWebWorkerBusLink } from "apollo-bus-link";
 import getOriginPrivateDirectory from "native-file-system-adapter/src/getOriginPrivateDirectory";
 import nodeAdapter from "native-file-system-adapter/src/adapters/node";
 import nock from "nock";
-import { MockedFunction } from "vitest";
 // eslint-disable-next-line import/extensions
 import BackendWebWorker from "webworker/backend.worker.ts?worker";
 import {
@@ -24,17 +23,11 @@ const client = new ApolloClient({
   link,
 });
 
-const showDirectoryPickerMock = vitest.fn() as MockedFunction<
-  typeof window.showDirectoryPicker
->;
+const showDirectoryPickerMock = vitest.fn<typeof window.showDirectoryPicker>();
 window.showDirectoryPicker = showDirectoryPickerMock;
 
-const requestDeviceMock = vitest.fn() as MockedFunction<
-  typeof navigator.usb.requestDevice
->;
-const getDevicesMock = vitest.fn() as MockedFunction<
-  typeof navigator.usb.getDevices
->;
+const requestDeviceMock = vitest.fn<typeof navigator.usb.requestDevice>();
+const getDevicesMock = vitest.fn<typeof navigator.usb.getDevices>();
 navigator.usb.requestDevice = requestDeviceMock;
 navigator.usb.getDevices = getDevicesMock;
 

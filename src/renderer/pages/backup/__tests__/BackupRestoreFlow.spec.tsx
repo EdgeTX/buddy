@@ -70,7 +70,6 @@ describe("<BackupRestoreFlow />", () => {
     ) => {
       const element = originalCreateElement(tagName);
       if (tagName === "a") {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
         (element as any).click = vi.fn();
       }
       return element;
@@ -122,7 +121,7 @@ describe("<BackupRestoreFlow />", () => {
     );
 
     // Should have content rendered
-    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+    // eslint-disable-next-line testing-library/no-node-access
     expect(container.firstChild).not.toBeNull();
   });
 
@@ -337,7 +336,7 @@ describe("<BackupRestoreFlow />", () => {
     expect(switchElement).toBeInTheDocument();
 
     // Click the switch
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
     fireEvent.click(switchElement!);
     await waitFor(() => {
       expect(switchElement).toBeInTheDocument();

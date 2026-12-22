@@ -1,6 +1,5 @@
 import gql from "graphql-tag";
 import { createExecutor } from "test-utils/backend";
-import { MockedFunction } from "vitest";
 import { createDfuEvents } from "shared/backend/mocks/dfu";
 import nock from "nock";
 import { waitForStageCompleted } from "test-utils/tools";
@@ -10,20 +9,14 @@ import { connect, reconnect } from "shared/backend/services/dfu";
 import { FlashJobType } from "shared/backend/graph/flash";
 import { delay } from "shared/tools";
 
-const requestDeviceMock = vitest.fn() as MockedFunction<
-  typeof navigator.usb.requestDevice
->;
-const listDevicesMock = vitest.fn() as MockedFunction<
-  typeof navigator.usb.getDevices
->;
+const requestDeviceMock = vitest.fn<typeof navigator.usb.requestDevice>();
+const listDevicesMock = vitest.fn<typeof navigator.usb.getDevices>();
 
-const dfuConnectMock = vitest.fn() as MockedFunction<typeof connect>;
-const dfuReconnectMock = vitest.fn() as MockedFunction<typeof reconnect>;
+const dfuConnectMock = vitest.fn<typeof connect>();
+const dfuReconnectMock = vitest.fn<typeof reconnect>();
 
-const dfuWriteFunc = vitest.fn() as MockedFunction<WebDFU["write"]>;
-const dfuForceUnprotectFunc = vitest.fn() as MockedFunction<
-  WebDFU["forceUnprotect"]
->;
+const dfuWriteFunc = vitest.fn<WebDFU["write"]>();
+const dfuForceUnprotectFunc = vitest.fn<WebDFU["forceUnprotect"]>();
 
 const backend = createExecutor({
   usb: {
@@ -445,9 +438,9 @@ describe("Mutation", () => {
       );
 
       const bufferToWrite = mockDfuConnection.write.mock.calls[0]![1];
-      expect(md5(Buffer.from(bufferToWrite))).toMatchInlineSnapshot(
-        `"aeeec48fe8d3aa51a5f6b602916d42ce"`
-      );
+      expect(
+        md5(Buffer.from(bufferToWrite as Uint8Array))
+      ).toMatchInlineSnapshot(`"aeeec48fe8d3aa51a5f6b602916d42ce"`);
 
       expect(await queryFlashStatus(jobId)).toMatchInlineSnapshot(`
         {
@@ -805,9 +798,9 @@ describe("Mutation", () => {
       );
 
       const bufferToWrite = mockDfuConnection.write.mock.calls[0]![1];
-      expect(md5(Buffer.from(bufferToWrite))).toMatchInlineSnapshot(
-        '"0f52f2fa9f93e1fe7561ed7aaaf94d82"'
-      );
+      expect(
+        md5(Buffer.from(bufferToWrite as Uint8Array))
+      ).toMatchInlineSnapshot('"0f52f2fa9f93e1fe7561ed7aaaf94d82"');
     });
   });
 
@@ -871,9 +864,9 @@ describe("Mutation", () => {
       // write() is called first with bootloader only
       expect(bufferToWrite.byteLength).toBe(65536);
 
-      expect(md5(Buffer.from(bufferToWrite))).toMatchInlineSnapshot(
-        `"9844bbfdc9ffb0db935149ad43badf87"`
-      );
+      expect(
+        md5(Buffer.from(bufferToWrite as Uint8Array))
+      ).toMatchInlineSnapshot(`"9844bbfdc9ffb0db935149ad43badf87"`);
     });
   });
 

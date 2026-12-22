@@ -94,7 +94,7 @@ describe("<FirmwareSelectionStep />", () => {
         "Local file"
       );
       const params = new URLSearchParams(
-        screen.getByTestId("params").textContent ?? ""
+        screen.getByTestId("params").textContent
       );
       expect(params.get("source")).toBe("file");
       expect(params.get("version")).toBe("local");

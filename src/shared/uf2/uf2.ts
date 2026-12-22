@@ -74,10 +74,10 @@ export type UF2Extension = {
   payload: Uint8Array;
 };
 
-// eslint-disable-next-line functional/no-class
+// eslint-disable-next-line functional/no-classes
 export class UF2DecodeError extends Error {}
 
-export function isUF2Payload(buffer: ArrayBuffer): boolean {
+export function isUF2Payload(buffer: ArrayBufferLike): boolean {
   // Need at least 8 bytes to check the magic numbers
   if (buffer.byteLength < 8) {
     return false;
@@ -305,7 +305,7 @@ export function* getAddressRanges(data: Uint8Array): UF2AddressRangeGenerator {
       yield makeRange();
       yield makeRebootBlock(block);
     } else if (!block.flags.isMainFlash) {
-      /* eslint-disable no-empty */
+      // Not for the main flash, so skip it
     } else {
       if (chunks.length > 0 && lastAddress !== block.flashAddress) {
         yield makeRange();

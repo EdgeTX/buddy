@@ -1,8 +1,6 @@
-/* eslint-disable import/no-extraneous-dependencies */
-
 declare module "native-file-system-adapter/src/getOriginPrivateDirectory" {
   export default function getOriginPrivateDirectory(
-    driver?: object | undefined,
+    driver?: object,
     path: string
   ): Promise<FileSystemDirectoryHandle>;
 }

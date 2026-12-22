@@ -170,7 +170,7 @@ describe("encodeSplash/decodeSplash round-trip", () => {
     const rowsPerBand = Math.ceil(height / GRAYSCALE_LEVELS.length);
     for (let y = 0; y < height; y += 1) {
       const level = Math.floor(y / rowsPerBand);
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
       const gray = GRAYSCALE_LEVELS[level]!;
       for (let x = 0; x < width; x += 1) {
         pixels[y * width + x] = gray;
