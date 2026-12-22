@@ -1,5 +1,5 @@
 import { DownloadOutlined } from "@ant-design/icons";
-import { useApolloClient } from "@apollo/client";
+import { useApolloClient } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import { Button, message } from "antd";
 import React, { useState } from "react";
@@ -67,7 +67,7 @@ const DownloadFirmwareButton: React.FC<Props> = ({
       });
 
       const fileData =
-        response.data.edgeTxPr?.commit?.firmwareBundle?.target?.base64Data;
+        response.data?.edgeTxPr?.commit?.firmwareBundle?.target?.base64Data;
 
       if (fileData) {
         const decodedData = base64ArrayBuffer.decode(fileData);
@@ -100,7 +100,7 @@ const DownloadFirmwareButton: React.FC<Props> = ({
       });
 
       const fileData =
-        response.data.edgeTxRelease?.firmwareBundle.target?.base64Data;
+        response.data?.edgeTxRelease?.firmwareBundle.target?.base64Data;
 
       if (fileData) {
         const decodedData = base64ArrayBuffer.decode(fileData);

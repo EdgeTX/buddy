@@ -1,6 +1,6 @@
 import { ApolloClient, ApolloLink, InMemoryCache } from "@apollo/client";
-import { createWebWorkerBusLink } from "apollo-bus-link/webworker";
-import { createElectronBusLink } from "apollo-bus-link/electron";
+import { createWebWorkerBusLink } from "shared/bus-link/webworker";
+import { createElectronBusLink } from "shared/bus-link/electron";
 import config from "shared/config";
 import { WorkerArgs } from "webworker/types";
 import { StrictTypedTypePolicies } from "./__generated__/apollo-helpers";
@@ -40,4 +40,11 @@ export default new ApolloClient({
     typePolicies,
   }),
   link,
+  defaultOptions: {
+    watchQuery: {
+      // Keep `loading` for first loads, so that refreshing data doesn't put
+      // what's already on screen back into its loading state
+      notifyOnNetworkStatusChange: false,
+    },
+  },
 });

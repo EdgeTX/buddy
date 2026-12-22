@@ -1,4 +1,4 @@
-import { useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import { Divider, Skeleton, Typography } from "antd";
 import React from "react";

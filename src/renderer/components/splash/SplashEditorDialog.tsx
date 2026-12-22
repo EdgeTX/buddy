@@ -12,7 +12,7 @@ import {
 } from "antd";
 import type { RadioChangeEvent } from "antd";
 import type { CheckboxChangeEvent } from "antd/lib/checkbox";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import * as base64ArrayBuffer from "base64-arraybuffer";
 import { useTranslation } from "react-i18next";

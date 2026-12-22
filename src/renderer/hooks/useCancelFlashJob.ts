@@ -1,4 +1,4 @@
-import { useMutation } from "@apollo/client";
+import { useMutation } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type

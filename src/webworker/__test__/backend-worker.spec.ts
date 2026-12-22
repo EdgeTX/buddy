@@ -1,5 +1,5 @@
-import { ApolloClient, gql, InMemoryCache } from "@apollo/client/core";
-import { createWebWorkerBusLink } from "apollo-bus-link";
+import { ApolloClient, gql, InMemoryCache } from "@apollo/client";
+import { createWebWorkerBusLink } from "shared/bus-link/webworker";
 import getOriginPrivateDirectory from "native-file-system-adapter/src/getOriginPrivateDirectory";
 import nodeAdapter from "native-file-system-adapter/src/adapters/node";
 import nock from "nock";
@@ -37,7 +37,7 @@ describe("Backend Workers", () => {
   it("should return queried data over the webworker message transport", async () => {
     const { nockDone } = await nock.back("sdcard-pack-releases.json");
 
-    const { data, errors } = await client.query({
+    const { data, error } = await client.query<Record<string, unknown>>({
       query: gql`
         query {
           edgeTxSdcardPackReleases {
@@ -48,7 +48,7 @@ describe("Backend Workers", () => {
       `,
     });
 
-    expect(errors).toBeFalsy();
+    expect(error).toBeFalsy();
     expect(
       (data?.edgeTxSdcardPackReleases as unknown[]).length
     ).toBeGreaterThan(0);
@@ -69,7 +69,7 @@ describe("Backend Workers", () => {
       handle.name = folder;
       showDirectoryPickerMock.mockResolvedValue(handle);
 
-      const { data, errors } = await client.mutate({
+      const { data, error } = await client.mutate<Record<string, unknown>>({
         mutation: gql`
           mutation RequestFolder {
             pickSdcardDirectory {
@@ -80,7 +80,7 @@ describe("Backend Workers", () => {
         `,
       });
 
-      expect(errors).toBeFalsy();
+      expect(error).toBeFalsy();
       expect(data?.pickSdcardDirectory).toMatchObject({
         id: expect.any(String),
         name: folder,
@@ -90,7 +90,7 @@ describe("Backend Workers", () => {
     it("should handle errors cross boundary", async () => {
       showDirectoryPickerMock.mockRejectedValue(new Error("Some bad error"));
 
-      const { data, errors } = await client.mutate({
+      const { data, error } = await client.mutate<Record<string, unknown>>({
         mutation: gql`
           mutation RequestFolder {
             pickSdcardDirectory {
@@ -101,7 +101,7 @@ describe("Backend Workers", () => {
         `,
       });
 
-      expect(errors).toBeFalsy();
+      expect(error).toBeFalsy();
       expect(data?.pickSdcardDirectory).toBeNull();
     });
   });
@@ -119,7 +119,7 @@ describe("Backend Workers", () => {
       requestDeviceMock.mockResolvedValueOnce(devices[0]!);
       getDevicesMock.mockResolvedValue(devices);
 
-      const { data, errors } = await client.mutate({
+      const { data, error } = await client.mutate<Record<string, unknown>>({
         mutation: gql`
           mutation RequestDevice {
             requestFlashableDevice {
@@ -130,7 +130,7 @@ describe("Backend Workers", () => {
         `,
       });
 
-      expect(errors).toBeFalsy();
+      expect(error).toBeFalsy();
       expect(data?.requestFlashableDevice).toMatchInlineSnapshot(`
         {
           "__typename": "FlashableDevice",
@@ -143,7 +143,7 @@ describe("Backend Workers", () => {
     it("should return null if the user doesnt select a device", async () => {
       requestDeviceMock.mockRejectedValueOnce(new Error("Some error"));
 
-      const { data, errors } = await client.mutate({
+      const { data, error } = await client.mutate<Record<string, unknown>>({
         mutation: gql`
           mutation RequestDevce {
             requestFlashableDevice {
@@ -154,7 +154,7 @@ describe("Backend Workers", () => {
         `,
       });
 
-      expect(errors).toBeFalsy();
+      expect(error).toBeFalsy();
       expect(data?.requestFlashableDevice).toBeNull();
     });
   });

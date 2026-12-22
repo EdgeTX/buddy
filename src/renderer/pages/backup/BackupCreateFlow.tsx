@@ -17,7 +17,7 @@ import {
 } from "antd";
 import type { RadioChangeEvent } from "antd";
 import React, { useState } from "react";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import environment from "shared/environment";
 import checks from "renderer/compatibility/checks";
@@ -250,7 +250,7 @@ const BackupCreateFlow: React.FC = () => {
       const fileName = `backup-${timestamp}.${extension}`;
 
       // For .etx format, always include labels when the radio has them (Companion compatibility)
-      const { hasLabels } = directoryData as { hasLabels?: boolean };
+      const hasLabels = directoryData?.hasLabels;
       const effectiveIncludeLabels =
         downloadFormat === "etx" && hasLabels ? true : includeLabels;
 
@@ -434,7 +434,7 @@ const BackupCreateFlow: React.FC = () => {
             </Radio.Group>
           </div>
 
-          {(directoryData as { hasLabels?: boolean }).hasLabels && (
+          {directoryData?.hasLabels && (
             <div style={{ marginTop: "16px" }}>
               {downloadFormat === "etx" ? (
                 <Tooltip

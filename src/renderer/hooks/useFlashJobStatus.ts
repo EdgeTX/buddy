@@ -1,5 +1,6 @@
-import { useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
+import type { FlashJobStatusQuery } from "renderer/__generated__/gql/graphql";
 import { useEffect } from "react";
 
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
@@ -120,8 +121,10 @@ export default (jobId?: string) => {
         onError: () => {},
         updateQuery: (existing, { subscriptionData }) => ({
           flashJobStatus: {
+            // An update can arrive before the query's own result, which then
+            // fills in the rest (`meta`). Don't drop it, as it could be the last.
             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            ...existing.flashJobStatus!,
+            ...(existing as FlashJobStatusQuery).flashJobStatus!,
             ...subscriptionData.data.flashJobStatusUpdates,
           },
         }),

@@ -1,4 +1,4 @@
-import { useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import React, { useEffect } from "react";
 import { decodePrVersion, encodePrVersion } from "shared/tools";

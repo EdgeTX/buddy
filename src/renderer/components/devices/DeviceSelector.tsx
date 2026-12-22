@@ -3,7 +3,7 @@ import {
   SyncOutlined,
   UsbOutlined,
 } from "@ant-design/icons";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import { Button, Card, Empty, Typography } from "antd";
 import React, { useEffect } from "react";

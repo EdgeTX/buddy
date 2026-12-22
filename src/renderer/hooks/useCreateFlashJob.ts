@@ -1,4 +1,4 @@
-import { useApolloClient } from "@apollo/client";
+import { useApolloClient } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import { useCallback, useMemo, useState } from "react";
 
@@ -27,10 +27,7 @@ export default () => {
             if (jobCreateResult.data) {
               return jobCreateResult.data.createFlashJob.id;
             }
-            throw new Error(
-              jobCreateResult.errors?.map((error) => error.message).join(",") ??
-                ""
-            );
+            throw new Error(jobCreateResult.error?.message ?? "");
           });
         void result.finally(() => {
           setLoading(false);

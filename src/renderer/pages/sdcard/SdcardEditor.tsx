@@ -1,5 +1,5 @@
 import { ExclamationCircleOutlined } from "@ant-design/icons";
-import { useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import { Modal, Tabs } from "antd";
 import React, { useEffect } from "react";

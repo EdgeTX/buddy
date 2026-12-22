@@ -1,7 +1,7 @@
 import React from "react";
 import { render } from "test-utils/testing-library";
 import { screen, waitFor, fireEvent } from "@testing-library/react";
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import BackupCreateFlow from "renderer/pages/backup/BackupCreateFlow";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import gql from "graphql-tag";
@@ -157,7 +157,7 @@ describe("<BackupCreateFlow />", () => {
 
   it("should render without GraphQL errors", async () => {
     const { container } = render(
-      <MockedProvider mocks={[]} addTypename={false}>
+      <MockedProvider mocks={[]}>
         <BackupCreateFlow />
       </MockedProvider>
     );
@@ -196,154 +196,164 @@ describe("<BackupCreateFlow /> sequential individual download", () => {
     vi.restoreAllMocks();
   });
 
-  it("should download all selected individual model files, not just the first 10", async () => {
-    const directoryId = "test-dir-id";
-    const modelCount = 11;
-    const modelNames = Array.from(
-      { length: modelCount },
-      (_, i) => `model${i + 1}`
-    );
-    const base64 = Buffer.from("content").toString("base64");
+  // The page asks for the card's details and its models at the same time, and
+  // either can come back first
+  it.each([
+    { first: "models", directoryDelay: 60, modelsDelay: 0 },
+    { first: "card details", directoryDelay: 0, modelsDelay: 60 },
+  ])(
+    "should download all selected individual model files, not just the first 10, if the $first load first",
+    async ({ directoryDelay, modelsDelay }) => {
+      const directoryId = "test-dir-id";
+      const modelCount = 11;
+      const modelNames = Array.from(
+        { length: modelCount },
+        (_, i) => `model${i + 1}`
+      );
+      const base64 = Buffer.from("content").toString("base64");
 
-    const mocks = [
-      {
-        request: {
-          query: gql`
-            mutation PickSdcardDirectory {
-              pickSdcardDirectory {
-                id
-              }
-            }
-          `,
-        },
-        result: {
-          data: {
-            pickSdcardDirectory: { id: directoryId },
-          },
-        },
-      },
-      {
-        request: {
-          query: gql`
-            query SdcardDirectoryInfo($directoryId: ID!) {
-              sdcardModelsDirectory(id: $directoryId) {
-                id
-                name
-                isValid
-                hasLabels
-                pack {
-                  target
-                  version
+      const mocks = [
+        {
+          request: {
+            query: gql`
+              mutation PickSdcardDirectory {
+                pickSdcardDirectory {
+                  id
                 }
               }
-            }
-          `,
-          variables: { directoryId },
-        },
-        result: {
-          data: {
-            sdcardModelsDirectory: {
-              id: directoryId,
-              name: "MODELS",
-              isValid: true,
-              hasLabels: false,
-              pack: null,
+            `,
+          },
+          result: {
+            data: {
+              pickSdcardDirectory: { id: directoryId },
             },
           },
         },
-      },
-      {
-        request: {
-          query: gql`
-            query SdcardModelsWithNames($directoryId: ID!) {
-              sdcardModelsWithNames(directoryId: $directoryId) {
-                fileName
-                displayName
+        {
+          request: {
+            query: gql`
+              query SdcardDirectoryInfo($directoryId: ID!) {
+                sdcardModelsDirectory(id: $directoryId) {
+                  id
+                  name
+                  isValid
+                  hasLabels
+                  pack {
+                    target
+                    version
+                  }
+                }
               }
-            }
-          `,
-          variables: { directoryId },
-        },
-        result: {
-          data: {
-            sdcardModelsWithNames: modelNames.map((name) => ({
-              fileName: name,
-              displayName: `Model ${name}`,
-            })),
+            `,
+            variables: { directoryId },
+          },
+          delay: directoryDelay,
+          result: {
+            data: {
+              sdcardModelsDirectory: {
+                id: directoryId,
+                name: "MODELS",
+                isValid: true,
+                hasLabels: false,
+                pack: null,
+              },
+            },
           },
         },
-      },
-      {
-        request: {
-          query: gql`
-            mutation DownloadIndividualModels(
-              $directoryId: ID!
-              $selectedModels: [String!]!
-              $includeLabels: Boolean
-            ) {
-              downloadIndividualModels(
-                directoryId: $directoryId
-                selectedModels: $selectedModels
-                includeLabels: $includeLabels
+        {
+          request: {
+            query: gql`
+              query SdcardModelsWithNames($directoryId: ID!) {
+                sdcardModelsWithNames(directoryId: $directoryId) {
+                  fileName
+                  displayName
+                }
+              }
+            `,
+            variables: { directoryId },
+          },
+          delay: modelsDelay,
+          result: {
+            data: {
+              sdcardModelsWithNames: modelNames.map((name) => ({
+                fileName: name,
+                displayName: `Model ${name}`,
+              })),
+            },
+          },
+        },
+        {
+          request: {
+            query: gql`
+              mutation DownloadIndividualModels(
+                $directoryId: ID!
+                $selectedModels: [String!]!
+                $includeLabels: Boolean
               ) {
-                fileName
-                base64Data
+                downloadIndividualModels(
+                  directoryId: $directoryId
+                  selectedModels: $selectedModels
+                  includeLabels: $includeLabels
+                ) {
+                  fileName
+                  base64Data
+                }
               }
-            }
-          `,
-          variables: {
-            directoryId,
-            selectedModels: modelNames,
-            includeLabels: false,
+            `,
+            variables: {
+              directoryId,
+              selectedModels: modelNames,
+              includeLabels: false,
+            },
+          },
+          result: {
+            data: {
+              downloadIndividualModels: modelNames.map((name) => ({
+                fileName: `${name}.yml`,
+                base64Data: base64,
+              })),
+            },
           },
         },
-        result: {
-          data: {
-            downloadIndividualModels: modelNames.map((name) => ({
-              fileName: `${name}.yml`,
-              base64Data: base64,
-            })),
-          },
+      ];
+
+      render(
+        <MockedProvider mocks={mocks}>
+          <BackupCreateFlow />
+        </MockedProvider>
+      );
+
+      // Trigger SD card selection
+      fireEvent.click(screen.getByText("Select SD Card"));
+
+      // Wait for Apollo mutation response and models to load
+      await waitFor(
+        () => {
+          expect(screen.getByText("Select all")).toBeInTheDocument();
         },
-      },
-    ];
+        { timeout: 3000 }
+      );
 
-    render(
-      <MockedProvider mocks={mocks} addTypename={false}>
-        <BackupCreateFlow />
-      </MockedProvider>
-    );
+      // Select all models
+      fireEvent.click(screen.getByText("Select all"));
 
-    // Trigger SD card selection
-    fireEvent.click(screen.getByText("Select SD Card"));
+      // Switch to individual .yml format
+      fireEvent.click(screen.getByText("Individual .yml files"));
 
-    // Wait for Apollo mutation response and models to load
-    await waitFor(
-      () => {
-        expect(screen.getByText("Select all")).toBeInTheDocument();
-      },
-      { timeout: 3000 }
-    );
+      // Trigger backup download
+      fireEvent.click(screen.getByRole("button", { name: /create backup/i }));
 
-    // Select all models
-    fireEvent.click(screen.getByText("Select all"));
+      // All 11 files should be downloaded. Chromium blocks simultaneous
+      // programmatic downloads above ~10; the sequential approach (one per
+      // 200ms in production, instant in tests) avoids that entirely.
+      await waitFor(() => {
+        expect(downloadedFiles).toHaveLength(modelCount);
+      });
 
-    // Switch to individual .yml format
-    fireEvent.click(screen.getByText("Individual .yml files"));
-
-    // Trigger backup download
-    fireEvent.click(screen.getByRole("button", { name: /create backup/i }));
-
-    // All 11 files should be downloaded. Chromium blocks simultaneous
-    // programmatic downloads above ~10; the sequential approach (one per
-    // 200ms in production, instant in tests) avoids that entirely.
-    await waitFor(() => {
-      expect(downloadedFiles).toHaveLength(modelCount);
-    });
-
-    // Verify each model file was included
-    modelNames.forEach((name) => {
-      expect(downloadedFiles).toContain(`${name}.yml`);
-    });
-  });
+      // Verify each model file was included
+      modelNames.forEach((name) => {
+        expect(downloadedFiles).toContain(`${name}.yml`);
+      });
+    }
+  );
 });

@@ -1,4 +1,5 @@
-import { MockedProvider, MockedResponse } from "@apollo/client/testing";
+import { MockedResponse } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import React from "react";
 import { render } from "test-utils/testing-library";
 import DeviceSelector from "renderer/components/devices/DeviceSelector";

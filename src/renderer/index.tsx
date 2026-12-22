@@ -2,7 +2,7 @@ import "antd/dist/antd.variable.min.css";
 import "./index.css";
 import React, { Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { ApolloProvider } from "@apollo/client";
+import { ApolloProvider } from "@apollo/client/react";
 import { message } from "antd";
 import { I18nextProvider } from "react-i18next";
 import client from "./gql/client";

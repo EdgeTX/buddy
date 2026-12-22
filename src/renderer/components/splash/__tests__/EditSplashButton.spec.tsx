@@ -1,6 +1,6 @@
 import nock from "nock";
 import React from "react";
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import { fireEvent, screen } from "@testing-library/react";
 import {
   createCloudFirmware,

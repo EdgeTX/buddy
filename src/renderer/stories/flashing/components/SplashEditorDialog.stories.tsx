@@ -1,4 +1,4 @@
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import { gql } from "@apollo/client";
 import React from "react";
 import SplashEditorDialog from "renderer/components/splash/SplashEditorDialog";

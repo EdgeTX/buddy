@@ -1,6 +1,6 @@
 import React from "react";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { MockedProvider } from "@apollo/client/testing";
+import { MockedProvider } from "@apollo/client/testing/react";
 import { gql } from "@apollo/client";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import {

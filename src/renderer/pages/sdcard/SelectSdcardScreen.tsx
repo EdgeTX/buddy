@@ -13,7 +13,7 @@ import {
 } from "renderer/shared/layouts";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
-import { useMutation } from "@apollo/client";
+import { useMutation } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import environment from "shared/environment";
 import checks from "renderer/compatibility/checks";
