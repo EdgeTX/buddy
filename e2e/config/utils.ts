@@ -29,4 +29,4 @@ export const binaryPath = () => {
   }
 };
 
-export const electronMain = path.join(__dirname, "../../build/main.js");
+export const electronMain = path.join(__dirname, "../../build/main/main.js");
