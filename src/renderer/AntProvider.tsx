@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchAntLocale } from "./i18n/ant";
 
-const AntProvider: React.FC = ({ children }) => {
+const AntProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [locale, setLocale] = useState<Locale>();
   const { i18n } = useTranslation();
   useEffect(() => {

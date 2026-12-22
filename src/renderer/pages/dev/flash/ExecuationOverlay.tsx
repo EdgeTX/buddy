@@ -47,11 +47,9 @@ const Overlay = styled.div<{ visible: boolean }>`
         `}
 `;
 
-const ExecutionOverlay: React.FC<{ jobId?: string; onClose: () => void }> = ({
-  jobId,
-  onClose,
-  children,
-}) => {
+const ExecutionOverlay: React.FC<
+  React.PropsWithChildren<{ jobId?: string; onClose: () => void }>
+> = ({ jobId, onClose, children }) => {
   const { t } = useTranslation("flashing");
   const { data, loading, jobCompleted, jobExists, jobCancelled, jobError } =
     useFlashJobStatus(jobId);

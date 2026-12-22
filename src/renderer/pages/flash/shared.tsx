@@ -2,7 +2,9 @@ import { Space } from "antd";
 import React from "react";
 import useIsMobile from "renderer/hooks/useIsMobile";
 
-export const StepControlsContainer: React.FC = ({ children }) => (
+export const StepControlsContainer: React.FC<React.PropsWithChildren> = ({
+  children,
+}) => (
   <div
     style={{
       marginTop: "16px",
@@ -15,7 +17,9 @@ export const StepControlsContainer: React.FC = ({ children }) => (
   </div>
 );
 
-export const StepContentContainer: React.FC = ({ children }) => (
+export const StepContentContainer: React.FC<React.PropsWithChildren> = ({
+  children,
+}) => (
   <div
     style={{
       minHeight: 0,

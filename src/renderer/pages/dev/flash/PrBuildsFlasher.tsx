@@ -1,5 +1,5 @@
 import { Divider, Space, message } from "antd";
-import React, { useEffect } from "react";
+import React from "react";
 import DownloadFirmwareButton from "renderer/components/firmware/DownloadFirmwareButton";
 import DeviceSelector from "renderer/components/devices/DeviceSelector";
 import CopyUrlButton from "renderer/components/firmware/CopyUrlButton";
@@ -10,6 +10,7 @@ import useCreateFlashJob from "renderer/hooks/useCreateFlashJob";
 import { FullHeight } from "renderer/shared/layouts";
 import styled from "styled-components";
 import useCancelFlashJob from "renderer/hooks/useCancelFlashJob";
+import useCancelOnLeave from "renderer/hooks/useCancelOnLeave";
 import { useTranslation } from "react-i18next";
 import environment from "shared/environment";
 import ExecutionOverlay from "./ExecuationOverlay";
@@ -47,14 +48,7 @@ const PrBuildsFlasher: React.FC = () => {
   const [createFlashJob, { loading: creatingJob }] = useCreateFlashJob();
   const cancelJob = useCancelFlashJob(flashJobId);
 
-  useEffect(() => {
-    if (flashJobId) {
-      return () => {
-        void cancelJob();
-      };
-    }
-    return undefined;
-  }, [flashJobId, cancelJob]);
+  useCancelOnLeave(flashJobId, cancelJob);
 
   return (
     <ExecutionOverlay

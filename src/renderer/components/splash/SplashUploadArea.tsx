@@ -22,12 +22,13 @@ const SplashUploadArea: React.FC<Props> = ({ onImageSelected }) => {
   // immediately (swapping in the canvas view) - guard the post-await state
   // update so it's a no-op once that's already happened.
   const mountedRef = useRef(true);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // Set again on mount: StrictMode remounts with the same ref
+    mountedRef.current = true;
+    return () => {
       mountedRef.current = false;
-    },
-    []
-  );
+    };
+  }, []);
 
   return (
     <UploadContainer>

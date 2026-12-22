@@ -2,13 +2,16 @@ import React from "react";
 import ReactMarkdown from "markdown-to-jsx";
 import { Typography } from "antd";
 
-const MarkdownParagraph: React.FC = ({ children }) => <p>{children}</p>;
-
-const MarkdownHeading: React.FC<{ level: number }> = ({ children, level }) => (
-  <Typography.Title level={level as never}>{children}</Typography.Title>
+const MarkdownParagraph: React.FC<React.PropsWithChildren> = ({ children }) => (
+  <p>{children}</p>
 );
 
-const MarkdownListItem: React.FC = ({ children }) => (
+const MarkdownHeading: React.FC<React.PropsWithChildren<{ level: number }>> = ({
+  children,
+  level,
+}) => <Typography.Title level={level as never}>{children}</Typography.Title>;
+
+const MarkdownListItem: React.FC<React.PropsWithChildren> = ({ children }) => (
   <li>
     <Typography>{children}</Typography>
   </li>

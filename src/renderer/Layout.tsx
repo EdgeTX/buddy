@@ -142,7 +142,7 @@ export const BaseLayout: React.FC<{
   );
 };
 
-const AppLayout: React.FC<Props> = ({
+const AppLayout: React.FC<React.PropsWithChildren<Props>> = ({
   children,
   macFrameless,
   windowsFrameless,

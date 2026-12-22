@@ -40,6 +40,7 @@ const DevTools: React.FC<{ route?: string }> = ({ route = "" }) => {
 
   useEffect(() => {
     if (sub) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOpenedMenus((existing) =>
         existing.includes(sub) ? existing : existing.concat(sub)
       );

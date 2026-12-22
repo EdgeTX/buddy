@@ -94,7 +94,11 @@ describe("pages/FlashingWizard", () => {
         });
 
         // Click option we want
-        fireEvent.click(screen.getByLabelText(latestReleaseVersion.name));
+        fireEvent.click(
+          screen.getByText(latestReleaseVersion.name, {
+            selector: ".ant-select-item-option-content",
+          })
+        );
         // expect option to be selected
         expect(
           screen.getByText(latestReleaseVersion.name, {

@@ -11,6 +11,7 @@ import { RocketTwoTone } from "@ant-design/icons";
 import useIsMobile from "renderer/hooks/useIsMobile";
 import useFlashJobStatus from "renderer/hooks/useFlashJobStatus";
 import useCancelFlashJob from "renderer/hooks/useCancelFlashJob";
+import useCancelOnLeave from "renderer/hooks/useCancelOnLeave";
 import FlashJobTimeline from "renderer/components/flashing/FlashJobTimeline";
 import FirmwareSummary from "renderer/components/firmware/FirmwareSummary";
 import { Trans, useTranslation } from "react-i18next";
@@ -90,14 +91,7 @@ const FlashExecution: React.FC = () => {
 
   // If we leave the page whilst the job is
   // executing
-  useEffect(() => {
-    if (jobId) {
-      return () => {
-        cancelJob().catch(() => {});
-      };
-    }
-    return undefined;
-  }, [jobId, cancelJob]);
+  useCancelOnLeave(jobId, cancelJob);
 
   const completed = data?.flashJobStatus?.stages.flash.completed;
   const firmwareSummary = (

@@ -3,6 +3,7 @@ import { gql } from "renderer/__generated__/gql";
 import { Typography } from "antd";
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import useCancelOnLeave from "renderer/hooks/useCancelOnLeave";
 import useSorted from "renderer/hooks/useSorted";
 import JobStatusModal from "./JobStatusModal";
 
@@ -163,12 +164,7 @@ const JobExecutionModal: React.FC<Props> = ({
   //   }, [isRunning]);
 
   // Cancel the job if the user navigates away (unrenders the component)
-  useEffect(
-    () => () => {
-      void cancelJob();
-    },
-    [jobId, cancelJob]
-  );
+  useCancelOnLeave(jobId, cancelJob);
 
   useEffect(() => {
     if (jobCompleted) {

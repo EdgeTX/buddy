@@ -46,7 +46,7 @@ updates:
         patterns: ["*"]
     ignore:
       # TEMPORARY: no major updates until the Phase 4 framework upgrades
-      # (React 18, antd, Apollo, Vite) land. Most
+      # (antd, Apollo, Vite) land. Most
       # current majors can't pass before then. Remove this entry when they
       # have (tracked on project #14).
       - dependency-name: "*"
@@ -56,7 +56,7 @@ updates:
       - dependency-name: usb
       - dependency-name: graphql
       - dependency-name: snapshot-diff
-      # React 17 stays until its own item.
+      # antd 4 doesn't support React 19.
       - dependency-name: react
         update-types: ["version-update:semver-major"]
       - dependency-name: react-dom
@@ -74,7 +74,7 @@ updates:
       # CI and the app run on Node 24.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # Storybook is capped at 10.6.x (webpack5 builder); 11 needs React 18.
+      # Storybook is capped at 10.6.x (webpack5 builder).
       - dependency-name: storybook
         versions: [">=10.7.0"]
       - dependency-name: "@storybook/*"

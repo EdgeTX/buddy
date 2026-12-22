@@ -171,6 +171,9 @@ export default defineConfig(
   {
     files: ["src/renderer/**/*.{ts,tsx}"],
     rules: {
+      // Includes the React Compiler rules
+      ...reactHooks.configs.flat.recommended.rules,
+      "react-hooks/exhaustive-deps": "error",
       "import/prefer-default-export": "error",
     },
   },

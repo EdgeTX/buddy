@@ -1,7 +1,7 @@
 import "antd/dist/antd.variable.min.css";
 import "./index.css";
 import React, { Suspense } from "react";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import { ApolloProvider } from "@apollo/client";
 import { message } from "antd";
 import { I18nextProvider } from "react-i18next";
@@ -15,7 +15,7 @@ message.config({
   top: 64,
 });
 
-ReactDOM.render(
+createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <Suspense fallback={<BaseLayout />}>
       <I18nextProvider i18n={i18n}>
@@ -26,6 +26,5 @@ ReactDOM.render(
         </AntProvider>
       </I18nextProvider>
     </Suspense>
-  </React.StrictMode>,
-  document.getElementById("root")
+  </React.StrictMode>
 );

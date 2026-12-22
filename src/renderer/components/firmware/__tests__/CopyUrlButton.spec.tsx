@@ -2,9 +2,8 @@ import React from "react";
 import { MemoryRouter } from "react-router-dom";
 import { render } from "test-utils/testing-library";
 import CopyUrlButton from "renderer/components/firmware/CopyUrlButton";
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import copy from "copy-text-to-clipboard";
-import { act } from "react-dom/test-utils";
 
 const copyMock = vitest.mocked(copy);
 
