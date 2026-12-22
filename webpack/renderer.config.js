@@ -6,13 +6,27 @@ const { BundleAnalyzerPlugin } = require("webpack-bundle-analyzer");
 const { ESBuildMinifyPlugin } = require("esbuild-loader");
 const WebpackBar = require("webpackbar");
 const webpack = require("webpack");
-const { spawn } = require("child_process");
+const { execFileSync, spawn } = require("child_process");
 const tsconfig = require("../tsconfig.base.json");
+const { version } = require("../package.json");
 const path = require("path");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const FaviconsWebpackPlugin = require("favicons-webpack-plugin");
 const HTMLInlineCSSWebpackPlugin =
   require("html-inline-css-webpack-plugin").default;
+
+const getCommit = () => {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: __dirname,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    // Not a git checkout (e.g. a source archive): show the version alone
+    return null;
+  }
+};
 
 module.exports = (_, { mode }) => ({
   target: "es2020",
@@ -117,6 +131,9 @@ module.exports = (_, { mode }) => ({
       PROXY_URL:
         process.env.PROXY_URL ?? "https://buddy-cors-proxy.edgetx.workers.dev",
       GITHUB_PR_BUILDS_KEY: process.env.GITHUB_PR_BUILDS_KEY ?? null,
+      // Shown in the footer
+      BUDDY_VERSION: version,
+      BUDDY_COMMIT: getCommit(),
     }),
     new MiniCssExtractPlugin(),
     new FaviconsWebpackPlugin("./assets/icon.png"),
