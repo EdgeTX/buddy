@@ -1,5 +1,5 @@
 import { DownOutlined, InfoCircleOutlined } from "@ant-design/icons";
-import { Checkbox, Dropdown, Form, Menu, Select } from "antd";
+import { Checkbox, Dropdown, Form, Select } from "antd";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -116,8 +116,7 @@ const VersionTargetForm: React.FC<Props> = ({
       >
         <Select
           value={targets.selectedId}
-          showSearch
-          optionFilterProp="children"
+          showSearch={{ optionFilterProp: "children" }}
           allowClear={false}
           loading={targets.loading}
           virtual={false}
@@ -149,7 +148,7 @@ const VersionFiltersDropdown: React.FC<{
   filters: VersionFilters;
   onChange: (filters: VersionFilters) => void;
 }> = ({ filters, onChange }) => {
-  const [visible, setVisible] = useState(false);
+  const [open, setOpen] = useState(false);
   const { t } = useTranslation("flashing");
 
   const filterNames: Record<keyof VersionFilters, string> = {
@@ -158,31 +157,35 @@ const VersionFiltersDropdown: React.FC<{
 
   return (
     <Dropdown
-      visible={visible}
+      open={open}
       trigger={["click"]}
-      onVisibleChange={(flag) => setVisible(flag)}
-      overlay={
-        <Menu>
-          {(Object.entries(filters) as [keyof VersionFilters, boolean][]).map(
-            ([key, value]) => (
-              <Menu.Item key={key}>
-                <Checkbox
-                  checked={value}
-                  onChange={(e) =>
-                    onChange({ ...filters, [key]: e.target.checked })
-                  }
-                >
-                  {filterNames[key]}
-                </Checkbox>
-              </Menu.Item>
-            )
-          )}
-        </Menu>
-      }
+      onOpenChange={(nextOpen, { source }) => {
+        // Stay open when an option is clicked
+        if (source === "trigger") {
+          setOpen(nextOpen);
+        }
+      }}
+      menu={{
+        items: (
+          Object.entries(filters) as [keyof VersionFilters, boolean][]
+        ).map(([key, value]) => ({
+          key,
+          label: (
+            <Checkbox
+              checked={value}
+              onChange={(e) =>
+                onChange({ ...filters, [key]: e.target.checked })
+              }
+            >
+              {filterNames[key]}
+            </Checkbox>
+          ),
+        })),
+      }}
     >
       {/* eslint-disable-next-line jsx-a11y/anchor-is-valid, jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <a className="ant-dropdown-link" onClick={(e) => e.preventDefault()}>
-        {t(`Filters`)} <DownOutlined />
+        {t(`Filters`)} <DownOutlined style={{ fontSize: "10px" }} />
       </a>
     </Dropdown>
   );

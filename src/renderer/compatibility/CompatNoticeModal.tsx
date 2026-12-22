@@ -28,7 +28,7 @@ const WebCompatInfo: React.FC<Props> = ({
     <Modal
       style={{ maxWidth: "500px", top: "50px" }}
       width="100%"
-      visible={visible}
+      open={visible}
       onCancel={onClose}
       closable
       footer={
@@ -92,7 +92,7 @@ const WebCompatInfo: React.FC<Props> = ({
             ) : (
               <Trans t={t}>
                 <CheckCircleOutlined
-                  style={{ color: "var(--ant-success-color)" }}
+                  style={{ color: "var(--ant-color-success)" }}
                 />{" "}
                 We have WebUSB API access
               </Trans>
@@ -114,7 +114,7 @@ const WebCompatInfo: React.FC<Props> = ({
             ) : (
               <Trans t={t}>
                 <CheckCircleOutlined
-                  style={{ color: "var(--ant-success-color)" }}
+                  style={{ color: "var(--ant-color-success)" }}
                 />{" "}
                 We have File System Access API access
               </Trans>

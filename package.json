@@ -56,14 +56,14 @@
     }
   },
   "dependencies": {
-    "@ant-design/icons": "^4.8.3",
+    "@ant-design/icons": "6.3.4",
     "@apollo/client": "4.3.12",
     "@graphql-tools/schema": "^11.0.10",
     "@octokit/core": "^3.6.0",
     "@pothos/core": "^3.41.2",
     "@pothos/plugin-simple-objects": "^3.7.1",
     "@rehooks/local-storage": "^2.4.5",
-    "antd": "4.24.16",
+    "antd": "6.7.4",
     "apollo-link-logger": "^3.0.0",
     "base64-arraybuffer": "^1.0.2",
     "copy-text-to-clipboard": "^3.2.2",

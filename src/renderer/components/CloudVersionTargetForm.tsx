@@ -4,8 +4,8 @@ import {
   MinusCircleOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
-import { Button, Checkbox, Divider, Dropdown, Form, Menu, Select } from "antd";
-import { FormListFieldData } from "antd/lib/form/FormList";
+import { Button, Checkbox, Divider, Dropdown, Form, Select } from "antd";
+import type { FormListFieldData } from "antd";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Flags, SelectedFlags } from "shared/backend/types";
@@ -142,8 +142,7 @@ const CloudVersionTargetForm: React.FC<Props> = ({
       >
         <Select
           value={targets.selectedId}
-          showSearch
-          optionFilterProp="children"
+          showSearch={{ optionFilterProp: "children" }}
           allowClear={false}
           loading={targets.loading}
           virtual={process.env.NODE_ENV !== "test"}
@@ -210,7 +209,7 @@ const VersionFiltersDropdown: React.FC<{
   filters: VersionFilters;
   updateFilters: (newFilters: VersionFilters) => void;
 }> = ({ filters, updateFilters }) => {
-  const [visible, setVisible] = useState(false);
+  const [open, setOpen] = useState(false);
   const { t } = useTranslation("flashing");
 
   const filterNames: Record<keyof VersionFilters, string> = {
@@ -219,30 +218,34 @@ const VersionFiltersDropdown: React.FC<{
 
   return (
     <Dropdown
-      visible={visible}
+      open={open}
       trigger={["click"]}
-      onVisibleChange={(flag) => setVisible(flag)}
-      overlay={
-        <Menu>
-          {(Object.entries(filters) as [keyof VersionFilters, boolean][]).map(
-            ([key, value]) => (
-              <Menu.Item key={key}>
-                <Checkbox
-                  checked={value}
-                  onChange={(e) =>
-                    updateFilters({ ...filters, [key]: e.target.checked })
-                  }
-                >
-                  {filterNames[key]}
-                </Checkbox>
-              </Menu.Item>
-            )
-          )}
-        </Menu>
-      }
+      onOpenChange={(nextOpen, { source }) => {
+        // Stay open when an option is clicked
+        if (source === "trigger") {
+          setOpen(nextOpen);
+        }
+      }}
+      menu={{
+        items: (
+          Object.entries(filters) as [keyof VersionFilters, boolean][]
+        ).map(([key, value]) => ({
+          key,
+          label: (
+            <Checkbox
+              checked={value}
+              onChange={(e) =>
+                updateFilters({ ...filters, [key]: e.target.checked })
+              }
+            >
+              {filterNames[key]}
+            </Checkbox>
+          ),
+        })),
+      }}
     >
       <Button type="link" size="small" onClick={(e) => e.preventDefault()}>
-        {t(`Filters`)} <DownOutlined />
+        {t(`Filters`)} <DownOutlined style={{ fontSize: "10px" }} />
       </Button>
     </Dropdown>
   );

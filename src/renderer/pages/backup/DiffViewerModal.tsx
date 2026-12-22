@@ -109,7 +109,7 @@ const DiffViewerModal: React.FC<DiffViewerModalProps> = ({
           {t(`Compare model versions`)}: {modelName}
         </span>
       }
-      visible={visible}
+      open={visible}
       onCancel={onClose}
       onOk={onClose}
       width={1200}

@@ -20,11 +20,18 @@ export const withData: React.FC = () => (
 export const inTabs: React.FC = () => (
   <MockedProvider>
     <MemoryRouter>
-      <Tabs defaultActiveKey="1" size="large" type="card">
-        <Tabs.TabPane tab="Assets" key="1">
-          <AssetsTab directoryId="some-directory" />
-        </Tabs.TabPane>
-      </Tabs>
+      <Tabs
+        defaultActiveKey="1"
+        size="large"
+        type="card"
+        items={[
+          {
+            key: "1",
+            label: "Assets",
+            children: <AssetsTab directoryId="some-directory" />,
+          },
+        ]}
+      />
     </MemoryRouter>
   </MockedProvider>
 );

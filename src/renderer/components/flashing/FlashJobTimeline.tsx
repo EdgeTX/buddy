@@ -319,7 +319,8 @@ const FlashJobTimeline: React.FC<Props> = ({
   const minStepHeight = !lastStepCompleted ? 80 : 60;
   return (
     <Steps
-      direction="vertical"
+      orientation="vertical"
+      variant="outlined"
       current={stageConfigs.findIndex(
         (stage) => state[stage.stage] && !state[stage.stage]?.started
       )}
@@ -328,108 +329,108 @@ const FlashJobTimeline: React.FC<Props> = ({
         transition: "max-height 0.25s ease-out",
         maxHeight: lastStepCompleted ? "375px" : "600px",
       }}
-    >
-      {
-        // Annoying that we can't make this it's own component. Something to do with
-        // Internals of how ant makes these steps
-        stageConfigs.map((config) => {
+      items={[
+        ...stageConfigs.flatMap((config) => {
           const stageStatus = state[config.stage];
-          const active = stageStatus?.started && !stageStatus.completed;
+          if (!stageStatus) {
+            return [];
+          }
+          const active = stageStatus.started && !stageStatus.completed;
           const isSpecialError =
-            stageStatus?.error && specialErrors[stageStatus.error];
-          return stageStatus ? (
-            <Steps.Step
-              style={{
+            stageStatus.error && specialErrors[stageStatus.error];
+          return [
+            {
+              style: {
                 ...stepBaseStyle,
                 paddingBottom: 16,
+                minHeight: minStepHeight,
                 maxHeight: active ? 300 : minStepHeight,
-              }}
-              key={config.stage}
-              icon={stageIcon(config, stageStatus)}
-              title={stageTitle(config, stageStatus)}
-              status={status(stageStatus)}
-              description={
-                !lastStepCompleted ? (
-                  <div
-                    style={
-                      // Ensure that the progress bar inside the content
-                      // doesn't show if step is not active
-                      {
-                        transition: "max-height 0.25s ease-out",
-                        maxHeight: !active ? "35px" : "600px",
-                        overflow: "hidden",
-                      }
+              },
+              key: config.stage,
+              icon: stageIcon(config, stageStatus),
+              title: stageTitle(config, stageStatus),
+              status: status(stageStatus),
+              content: !lastStepCompleted ? (
+                <div
+                  style={
+                    // Ensure that the progress bar inside the content
+                    // doesn't show if step is not active
+                    {
+                      transition: "max-height 0.25s ease-out",
+                      maxHeight: !active ? "35px" : "600px",
+                      overflow: "hidden",
                     }
-                  >
-                    <Typography.Text type={descriptionTextColor(stageStatus)}>
-                      {stageDescription(config, stageStatus)}
-                    </Typography.Text>
-                    {!stageStatus.error && stageStatus.status && (
-                      <FlashBuildStatus status={stageStatus.status} />
-                    )}
-                    {config.showProgress && !isSpecialError && (
-                      <div
-                        style={{
-                          marginRight: 32,
-                          marginTop: 8,
-                        }}
-                      >
-                        <Progress
-                          // Round to 2dp
-                          percent={Math.round(stageStatus.progress * 100) / 100}
-                          status={stageStatus.error ? "exception" : "active"}
-                        />
-                      </div>
-                    )}
-                    {stageStatus.error &&
-                      (isSpecialError ? (
-                        <Alert
-                          style={{ marginTop: 16, marginRight: 16 }}
-                          message={specialErrors[stageStatus.error]?.message}
-                          type="error"
-                          description={
-                            !hideSpecialOptions && (
-                              <Button
-                                type="primary"
-                                icon={<UnlockOutlined />}
-                                style={{ marginTop: 8 }}
-                                onClick={onSpecialErrorActionClicked}
-                              >
-                                {specialErrors[stageStatus.error]?.action}
-                              </Button>
-                            )
-                          }
-                        />
-                      ) : (
-                        <Alert
-                          style={{ marginTop: 16, marginRight: 16 }}
-                          message={t(`Error`)}
-                          description={stageStatus.error}
-                          type="error"
-                          action={
-                            <Button disabled size="small" danger>
-                              {t(`Details`)}
+                  }
+                >
+                  <Typography.Text type={descriptionTextColor(stageStatus)}>
+                    {stageDescription(config, stageStatus)}
+                  </Typography.Text>
+                  {!stageStatus.error && stageStatus.status && (
+                    <FlashBuildStatus status={stageStatus.status} />
+                  )}
+                  {config.showProgress && !isSpecialError && (
+                    <div
+                      style={{
+                        marginRight: 32,
+                        marginTop: 8,
+                      }}
+                    >
+                      <Progress
+                        // Round to 2dp
+                        percent={Math.round(stageStatus.progress * 100) / 100}
+                        status={stageStatus.error ? "exception" : "active"}
+                      />
+                    </div>
+                  )}
+                  {stageStatus.error &&
+                    (isSpecialError ? (
+                      <Alert
+                        style={{ marginTop: 16, marginRight: 16 }}
+                        title={specialErrors[stageStatus.error]?.message}
+                        type="error"
+                        description={
+                          !hideSpecialOptions && (
+                            <Button
+                              type="primary"
+                              icon={<UnlockOutlined />}
+                              style={{ marginTop: 8 }}
+                              onClick={onSpecialErrorActionClicked}
+                            >
+                              {specialErrors[stageStatus.error]?.action}
                             </Button>
-                          }
-                        />
-                      ))}
-                  </div>
-                ) : null
-              }
-            />
-          ) : null;
-        })
-      }
-      <Steps.Step
-        status={lastStepCompleted ? "finish" : "wait"}
-        title={t(`Flashing done`)}
-        icon={lastStepCompleted ? undefined : <RocketOutlined />}
-        style={{
-          ...stepBaseStyle,
-          maxHeight: 35,
-        }}
-      />
-    </Steps>
+                          )
+                        }
+                      />
+                    ) : (
+                      <Alert
+                        style={{ marginTop: 16, marginRight: 16 }}
+                        title={t(`Error`)}
+                        description={stageStatus.error}
+                        type="error"
+                        action={
+                          <Button disabled size="small" danger>
+                            {t(`Details`)}
+                          </Button>
+                        }
+                      />
+                    ))}
+                </div>
+              ) : null,
+            },
+          ];
+        }),
+        {
+          key: "done",
+          status: lastStepCompleted ? "finish" : "wait",
+          title: t(`Flashing done`),
+          icon: lastStepCompleted ? undefined : <RocketOutlined />,
+          style: {
+            ...stepBaseStyle,
+            maxHeight: 35,
+          },
+        },
+      ]}
+    />
   );
 };
 

@@ -11,7 +11,7 @@ import {
   message,
 } from "antd";
 import type { RadioChangeEvent } from "antd";
-import type { CheckboxChangeEvent } from "antd/lib/checkbox";
+import type { CheckboxChangeEvent } from "antd/es/checkbox";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import * as base64ArrayBuffer from "base64-arraybuffer";
@@ -250,17 +250,17 @@ const SplashEditorDialog: React.FC<Props> = ({
         <Alert
           type="error"
           showIcon
-          message={t(`No embedded splash region found in this firmware`)}
+          title={t(`No embedded splash region found in this firmware`)}
         />
       );
     }
 
     if (!image) {
       return (
-        <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+        <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
           {currentSplashImage && (
             <Space
-              direction="vertical"
+              orientation="vertical"
               align="center"
               style={{ width: "100%" }}
             >
@@ -281,12 +281,12 @@ const SplashEditorDialog: React.FC<Props> = ({
     }
 
     return (
-      <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+      <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
         <Space align="start" size="large">
           {result && (
             <SplashPreviewCanvas image={result.dithered} zoom={previewZoom} />
           )}
-          <Space direction="vertical">
+          <Space orientation="vertical">
             <Radio.Group
               value={algorithm}
               onChange={(e: RadioChangeEvent) => {
@@ -324,7 +324,7 @@ const SplashEditorDialog: React.FC<Props> = ({
         </Space>
         {capability.format === "grayscale-212x64" &&
           (result?.packError ? (
-            <Alert type="error" showIcon message={result.packError} />
+            <Alert type="error" showIcon title={result.packError} />
           ) : (
             <Typography.Text type="secondary">
               {t(`Compressed size: {{size}} / {{max}} bytes`, {
@@ -340,7 +340,7 @@ const SplashEditorDialog: React.FC<Props> = ({
   return (
     <Modal
       title={t(`Edit splash screen`)}
-      visible
+      open
       width={720}
       onCancel={onClose}
       footer={footer}

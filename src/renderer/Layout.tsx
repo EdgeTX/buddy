@@ -189,23 +189,30 @@ const AppLayout: React.FC<React.PropsWithChildren<Props>> = ({
             theme="dark"
             mode="horizontal"
             selectedKeys={[location.pathname.split("/")[1] as string]}
-            style={{ flex: 1, boxShadow: "none" }}
-          >
-            <Menu.Item key="flash">
-              <Link to="/flash">{t(`Radio firmware`)}</Link>
-            </Menu.Item>
-            <Menu.Item key="backup">
-              <Link to="/backup">{t(`Radio backup`)}</Link>
-            </Menu.Item>
-            <Menu.Item key="sdcard">
-              <Link to="/sdcard">{t(`SD Card content`)}</Link>
-            </Menu.Item>
-            {settings.expertMode && (
-              <Menu.Item key="dev">
-                <Link to="/dev">{t(`Dev tools`)}</Link>
-              </Menu.Item>
-            )}
-          </Menu>
+            style={{ flex: 1, minWidth: 0, boxShadow: "none" }}
+            items={[
+              {
+                key: "flash",
+                label: <Link to="/flash">{t(`Radio firmware`)}</Link>,
+              },
+              {
+                key: "backup",
+                label: <Link to="/backup">{t(`Radio backup`)}</Link>,
+              },
+              {
+                key: "sdcard",
+                label: <Link to="/sdcard">{t(`SD Card content`)}</Link>,
+              },
+              ...(settings.expertMode
+                ? [
+                    {
+                      key: "dev",
+                      label: <Link to="/dev">{t(`Dev tools`)}</Link>,
+                    },
+                  ]
+                : []),
+            ]}
+          />
           <MenuIcons style={{ paddingRight: windowsFrameless ? 0 : undefined }}>
             <a
               target="_blank"

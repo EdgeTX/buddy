@@ -9,11 +9,11 @@ const FirmwarePrBuildSummary: React.FC<{
   targetName: string;
   hideIcon?: boolean;
 }> = ({ branchName, commitId, targetName, hideIcon }) => (
-  <Space direction="vertical" size="large" style={{ width: "100%" }}>
+  <Space orientation="vertical" size="large" style={{ width: "100%" }}>
     {!hideIcon && (
       <Centered>
         <BranchesOutlined
-          style={{ fontSize: "64px", color: "var(--ant-info-color)" }}
+          style={{ fontSize: "64px", color: "var(--ant-color-info)" }}
         />
       </Centered>
     )}

@@ -4,8 +4,9 @@ import {
   UsbOutlined,
   FolderOutlined,
 } from "@ant-design/icons";
-import { Button, Typography, Divider, Tooltip } from "antd";
+import { Button, Typography, Divider } from "antd";
 import React from "react";
+import ButtonTooltip from "renderer/components/ButtonTooltip";
 import {
   FullHeightCentered,
   FullHeight,
@@ -105,7 +106,7 @@ const SelectSdcardScreen: React.FC = () => {
           </Step>
         </FullHeight>
       </FullHeightCentered>
-      <Divider type="vertical" style={{ height: "100%" }} />
+      <Divider orientation="vertical" style={{ height: "100%" }} />
       <FullHeightCentered style={{ flex: 1, maxWidth: "600px" }}>
         <Centered>
           <FolderOpenTwoTone
@@ -115,7 +116,7 @@ const SelectSdcardScreen: React.FC = () => {
               opacity: notAvailable ? "0.2" : undefined,
             }}
           />
-          <Tooltip
+          <ButtonTooltip
             trigger={notAvailable ? ["hover", "click"] : []}
             placement="bottom"
             title={t(`This feature is not supported by your browser`)}
@@ -133,7 +134,7 @@ const SelectSdcardScreen: React.FC = () => {
             >
               {t(`Select SD Card`)}
             </Button>
-          </Tooltip>
+          </ButtonTooltip>
         </Centered>
       </FullHeightCentered>
     </Container>

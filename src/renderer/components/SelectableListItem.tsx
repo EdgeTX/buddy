@@ -5,13 +5,13 @@ const SelectableItemList = styled(List.Item)`
   background-color: ${(props) =>
     props["aria-selected"]
       ? css`
-         var(--ant-primary-1)
+         var(--ant-color-primary-bg)
         `
       : undefined};
 
   :hover {
     cursor: pointer;
-    background-color: var(--ant-primary-1);
+    background-color: var(--ant-color-primary-bg);
   }
 `;
 

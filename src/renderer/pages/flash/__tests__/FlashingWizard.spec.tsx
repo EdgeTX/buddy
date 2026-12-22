@@ -80,7 +80,9 @@ describe("pages/FlashingWizard", () => {
         openAntDropdown(versionDropdown);
 
         // wait for options to appear
-        await screen.findByLabelText(releases[0]!.name);
+        await screen.findByText(releases[0]!.name, {
+          selector: ".ant-select-item-option-content",
+        });
         // verify options
         releases.forEach((release) =>
           expect(
@@ -90,7 +92,7 @@ describe("pages/FlashingWizard", () => {
           ).toBeInTheDocument()
         );
         preReleases.forEach((release) => {
-          expect(screen.queryByLabelText(release.name)).not.toBeInTheDocument();
+          expect(screen.queryByText(release.name)).not.toBeInTheDocument();
         });
 
         // Click option we want
@@ -102,7 +104,7 @@ describe("pages/FlashingWizard", () => {
         // expect option to be selected
         expect(
           screen.getByText(latestReleaseVersion.name, {
-            selector: ".ant-select-selection-item",
+            selector: ".ant-select-content",
           })
         ).toBeVisible();
 
@@ -126,7 +128,7 @@ describe("pages/FlashingWizard", () => {
         fireEvent.click(screen.getByText(target.name));
         expect(
           screen.getByText(target.name, {
-            selector: ".ant-select-selection-item",
+            selector: ".ant-select-content",
           })
         ).toBeVisible();
 
@@ -164,7 +166,7 @@ describe("pages/FlashingWizard", () => {
 
         expect(
           screen.getByText(preRelease.name, {
-            selector: ".ant-select-selection-item",
+            selector: ".ant-select-content",
           })
         ).toBeVisible();
 
@@ -183,12 +185,12 @@ describe("pages/FlashingWizard", () => {
 
         expect(
           await screen.findByText(latestReleaseVersion.name, {
-            selector: ".ant-select-selection-item",
+            selector: ".ant-select-content",
           })
         ).toBeVisible();
         expect(
           await screen.findByText(target.name, {
-            selector: ".ant-select-selection-item",
+            selector: ".ant-select-content",
           })
         ).toBeVisible();
 
@@ -205,7 +207,7 @@ describe("pages/FlashingWizard", () => {
 
         expect(
           await screen.findByText(release.name, {
-            selector: ".ant-select-selection-item",
+            selector: ".ant-select-content",
           })
         ).toBeVisible();
       });

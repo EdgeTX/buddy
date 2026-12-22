@@ -51,31 +51,21 @@ const BackupScreen: React.FC = () => {
         <Tabs
           activeKey={activeTab}
           onChange={(key) => setActiveTab(key)}
-          tabPosition="left"
-        >
-          <Tabs.TabPane
-            tab={
-              <span>
-                <UploadOutlined />
-                {t(`Restore backup`)}
-              </span>
-            }
-            key="restore"
-          >
-            {/* Content rendered on the right side */}
-          </Tabs.TabPane>
-          <Tabs.TabPane
-            tab={
-              <span>
-                <DownloadOutlined />
-                {t(`Create backup`)}
-              </span>
-            }
-            key="create"
-          >
-            {/* Content rendered on the right side */}
-          </Tabs.TabPane>
-        </Tabs>
+          tabPlacement="start"
+          // The content is rendered on the right side
+          items={[
+            {
+              key: "restore",
+              icon: <UploadOutlined />,
+              label: t(`Restore backup`),
+            },
+            {
+              key: "create",
+              icon: <DownloadOutlined />,
+              label: t(`Create backup`),
+            },
+          ]}
+        />
 
         <ContentContainer>
           <Typography.Title

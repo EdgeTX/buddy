@@ -14,8 +14,6 @@ import FirmwareSelectionStep from "./steps/FirmwareSelectionStep";
 import OverviewStep from "./steps/OverviewStep";
 import { StepComponent } from "./types";
 
-const { Step } = Steps;
-
 const FlashingWizard: React.FC = () => {
   const { t } = useTranslation("flashing");
   const { parseParam, updateParams } = useQueryParams<"step">();
@@ -57,25 +55,22 @@ const FlashingWizard: React.FC = () => {
     <>
       <Centered>
         <Steps
-          direction={isMobile ? "vertical" : "horizontal"}
+          orientation={isMobile ? "vertical" : "horizontal"}
           current={current - 1}
-          progressDot={!isMobile}
-          labelPlacement="vertical"
-          style={{ maxWidth: "600px" }}
-        >
-          {steps.map((item, stepNum) => (
-            <Step
-              key={item.title}
-              title={item.title}
-              data-testid={`step-indicator-${stepNum}`}
-              description={
-                stepNum + 1 === current &&
-                isMobile &&
-                renderComponent(item.component)
-              }
-            />
-          ))}
-        </Steps>
+          type={!isMobile ? "dot" : "default"}
+          titlePlacement="vertical"
+          variant={isMobile ? "outlined" : "filled"}
+          style={{ width: "100%", maxWidth: "600px" }}
+          items={steps.map((item, stepNum) => ({
+            key: item.title,
+            title: item.title,
+            "data-testid": `step-indicator-${stepNum}`,
+            content:
+              stepNum + 1 === current &&
+              isMobile &&
+              renderComponent(item.component),
+          }))}
+        />
       </Centered>
 
       {!isMobile &&

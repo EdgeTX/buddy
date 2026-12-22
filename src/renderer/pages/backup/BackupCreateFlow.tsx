@@ -17,6 +17,7 @@ import {
 } from "antd";
 import type { RadioChangeEvent } from "antd";
 import React, { useState } from "react";
+import ButtonTooltip from "renderer/components/ButtonTooltip";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import environment from "shared/environment";
@@ -319,7 +320,7 @@ const BackupCreateFlow: React.FC = () => {
                 </Typography.Text>
               </div>
             </div>
-            <Tooltip
+            <ButtonTooltip
               trigger={notAvailable ? ["hover", "click"] : []}
               placement="left"
               title={t(`This feature is not supported by your browser`)}
@@ -331,7 +332,7 @@ const BackupCreateFlow: React.FC = () => {
               >
                 {t(`Select SD Card`)}
               </Button>
-            </Tooltip>
+            </ButtonTooltip>
           </>
         ) : (
           <>
@@ -424,7 +425,7 @@ const BackupCreateFlow: React.FC = () => {
               }}
               style={{ display: "block", marginTop: "8px" }}
             >
-              <Space direction="vertical">
+              <Space orientation="vertical">
                 <Radio value="etx">
                   {t(`Single .etx file (EdgeTX backup)`)}
                 </Radio>

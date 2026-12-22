@@ -1,4 +1,4 @@
-import { Locale } from "antd/lib/locale-provider";
+import type { Locale } from "antd/es/locale";
 import languages from "./languages";
 
 type Language = (typeof languages)[number];
@@ -8,7 +8,7 @@ export const languageToAntLocale: Record<
   (() => Promise<{ default: Locale } | undefined>) | undefined
 > = {
   en: () => Promise.resolve(undefined),
-  zh: () => import("antd/lib/locale/zh_CN"),
+  zh: () => import("antd/locale/zh_CN"),
 };
 
 export const fetchAntLocale = async (

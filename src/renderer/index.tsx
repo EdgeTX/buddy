@@ -1,4 +1,4 @@
-import "antd/dist/antd.variable.min.css";
+import "antd/dist/reset.css";
 import "./index.css";
 import React, { Suspense } from "react";
 import { createRoot } from "react-dom/client";

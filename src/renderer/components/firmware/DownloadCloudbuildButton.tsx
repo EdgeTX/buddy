@@ -1,7 +1,7 @@
 import ky from "ky";
 import { Button, Modal, message } from "antd";
 import { DownloadOutlined } from "@ant-design/icons";
-import { ButtonSize, ButtonType } from "antd/lib/button";
+import type { ButtonProps } from "antd";
 import React, { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import legacyDownload from "js-file-download";
@@ -19,8 +19,8 @@ type Props = {
   version?: string;
   selectedFlags?: SelectedFlags;
   children?: string;
-  type?: ButtonType;
-  size?: ButtonSize;
+  type?: ButtonProps["type"];
+  size?: ButtonProps["size"];
 };
 
 type Timeout = ReturnType<typeof setInterval>;
@@ -245,7 +245,7 @@ const DownloadCloudbuildButton: React.FC<Props> = ({
             </Button>
           }
           closable={false}
-          visible
+          open
           onCancel={closeDialog}
         >
           <DownloadFirmwareTimeline state={downloadState} />

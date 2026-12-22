@@ -163,7 +163,7 @@ const FlashExecution: React.FC = () => {
           </FullHeight>
           <Divider
             className="divider"
-            type="vertical"
+            orientation="vertical"
             style={{ height: "100%" }}
           />
         </>

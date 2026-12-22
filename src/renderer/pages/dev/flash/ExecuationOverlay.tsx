@@ -86,8 +86,10 @@ const ExecutionOverlay: React.FC<
               pointerEvents: "all",
               transition: "width 0.3s",
             }}
-            bodyStyle={{
-              height: "100%",
+            styles={{
+              body: {
+                height: "100%",
+              },
             }}
           >
             <FullHeightCentered style={{ width: "350px" }}>
