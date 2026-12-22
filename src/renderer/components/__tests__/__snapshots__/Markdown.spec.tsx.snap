@@ -4,14 +4,14 @@ exports[`<Markdown /> > should return the given markdown string as html 1`] = `
 <DocumentFragment>
   <div>
     <h1
-      class="ant-typography css-var-r0"
+      class="ant-typography css-var-root"
     >
       This is my markdown
     </h1>
     <ul>
       <li>
         <article
-          class="ant-typography css-var-r0"
+          class="ant-typography css-var-root"
         >
           A bullet point
         </article>
@@ -22,7 +22,7 @@ exports[`<Markdown /> > should return the given markdown string as html 1`] = `
     </p>
     <p>
       <a
-        class="ant-typography ant-typography-link css-var-r0"
+        class="ant-typography ant-typography-link css-var-root"
         href="https://google.com"
         rel="noopener noreferrer"
         target="_blank"

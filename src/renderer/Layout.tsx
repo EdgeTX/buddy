@@ -131,7 +131,7 @@ export const BaseLayout: React.FC<{
         style={{
           padding: "8px",
           minHeight: "38px",
-          backgroundColor: "#e6f7ff",
+          backgroundColor: "var(--ant-color-primary-bg)",
           position: "sticky",
           bottom: 0,
         }}

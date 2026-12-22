@@ -158,7 +158,11 @@ const CollisionModal: React.FC<CollisionModalProps> = ({
               ]}
             >
               <List.Item.Meta
-                avatar={<SettingOutlined style={{ color: "#1890ff" }} />}
+                avatar={
+                  <SettingOutlined
+                    style={{ color: "var(--ant-color-primary)" }}
+                  />
+                }
                 title={
                   <Typography.Text strong>
                     {collision.displayName}

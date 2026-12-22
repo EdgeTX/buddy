@@ -22,7 +22,7 @@ exports[`<DeviceSummary /> > should show details about the given device 1`] = `
 }
 
 <div
-    class="ant-space ant-space-vertical ant-space-gap-row-large ant-space-gap-col-large css-var-r0"
+    class="ant-space ant-space-vertical ant-space-gap-row-large ant-space-gap-col-large css-var-root"
     style="width: 100%;"
   >
     <div
@@ -60,14 +60,14 @@ exports[`<DeviceSummary /> > should show details about the given device 1`] = `
         class="c0"
       >
         <h5
-          class="ant-typography css-var-r0"
+          class="ant-typography css-var-root"
           style="text-align: center;"
         >
           STEM32 Bootloader 2
         </h5>
         <div>
           <span
-            class="ant-typography ant-typography-secondary css-var-r0"
+            class="ant-typography ant-typography-secondary css-var-root"
             style="text-align: center;"
           >
             375897983475
@@ -75,7 +75,7 @@ exports[`<DeviceSummary /> > should show details about the given device 1`] = `
         </div>
         <div>
           <span
-            class="ant-typography ant-typography-secondary css-var-r0"
+            class="ant-typography ant-typography-secondary css-var-root"
             style="text-align: center;"
           >
             0x3453:0x4358
@@ -98,13 +98,13 @@ exports[`<DeviceSummary /> > should show loading skeleton before displaying devi
         class="ant-space-item"
       >
         <div
--         class="ant-skeleton ant-skeleton-active css-var-r1"
+-         class="ant-skeleton ant-skeleton-active css-var-root"
 +         class="sc-aXZVg cZVjIL"
         >
 -         <div
 -           class="ant-skeleton-section"
 +         <h5
-+           class="ant-typography css-var-r1"
++           class="ant-typography css-var-root"
 +           style="text-align: center;"
           >
 -           <h3
@@ -117,7 +117,7 @@ exports[`<DeviceSummary /> > should show loading skeleton before displaying devi
 +         </h5>
 +         <div>
 +           <span
-+             class="ant-typography ant-typography-secondary css-var-r1"
++             class="ant-typography ant-typography-secondary css-var-root"
 +             style="text-align: center;"
             >
 -             <li />
@@ -130,7 +130,7 @@ exports[`<DeviceSummary /> > should show loading skeleton before displaying devi
 +         </div>
 +         <div>
 +           <span
-+             class="ant-typography ant-typography-secondary css-var-r1"
++             class="ant-typography ant-typography-secondary css-var-root"
 +             style="text-align: center;"
 +           >
 +             0x3453:0x4358

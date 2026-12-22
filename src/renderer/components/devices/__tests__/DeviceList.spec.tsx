@@ -53,14 +53,14 @@ describe("<DeviceList />", () => {
       @@ -1,9 +1,9 @@
         <DocumentFragment>
           <div
-            class="ant-list ant-list-lg ant-list-split css-var-r3"
+            class="ant-list ant-list-lg ant-list-split css-var-root"
       -     style="height: 100%; min-width: 350px;"
       +     style="height: 100%; min-width: 350px; opacity: 0.5; pointer-events: none;"
           >
             <div
               aria-busy="false"
               aria-live="polite"
-              class="ant-spin css-var-r3""
+              class="ant-spin css-var-root""
     `);
   });
 });
