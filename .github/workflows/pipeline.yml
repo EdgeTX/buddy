@@ -121,8 +121,41 @@ jobs:
           if-no-files-found: error
           path: storybook-static
 
-  compile:
+  # The web build, for the web tests, the PR preview and buddy.edgetx.org. Kept
+  # apart from the desktop builds so the website never waits for a macOS runner.
+  compile-web:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "yarn"
+
+      - name: Install
+        env:
+          PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "true"
+        run: yarn --immutable
+
+      - name: Build
+        run: yarn compile:web:production
+
+      - name: Store compiled source
+        uses: actions/upload-artifact@v7
+        with:
+          name: compiled-web
+          retention-days: 1
+          if-no-files-found: error
+          path: build
+
+  # Compiles, packages and tests on the same runner, so each system needs only
+  # one. macOS runners are often in short supply.
+  build-and-test-app:
     runs-on: ${{ matrix.os }}
+    env:
+      DISPLAY: :0
     strategy:
       fail-fast: false
       max-parallel: 3
@@ -147,46 +180,8 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y libudev-dev
 
-      - name: Build
+      - name: Compile
         run: yarn compile:production
-
-      - name: Store compiled source
-        uses: actions/upload-artifact@v7
-        with:
-          name: compiled-${{ matrix.os }}
-          retention-days: 1
-          if-no-files-found: error
-          path: build
-
-  build-and-test-app:
-    runs-on: ${{ matrix.os }}
-    env:
-      DISPLAY: :0
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix:
-        os: [macos-latest, ubuntu-22.04, windows-latest]
-    needs: compile
-    steps:
-      - uses: actions/checkout@v7
-      - name: Use Node.js 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: "yarn"
-
-      - name: Install
-        env:
-          PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "true"
-        run: yarn --immutable
-
-      - name: Fetch compiled source
-        uses: actions/download-artifact@v8
-        with:
-          name: compiled-${{ matrix.os }}
-          path: build
 
       - name: Setup Code Signing (macOS)
         if: runner.os == 'macOS' && github.event_name != 'pull_request'
@@ -201,7 +196,7 @@ jobs:
           echo 'APPLE_API_KEY_ID=${{ secrets.APPLE_API_KEY_ID }}' >> $GITHUB_ENV
           echo 'APPLE_API_ISSUER=${{ secrets.APPLE_API_ISSUER_ID }}' >> $GITHUB_ENV
 
-      - name: Build
+      - name: Package
         run: yarn run pack
 
       - name: Upload build
@@ -249,7 +244,7 @@ jobs:
           path: e2e-recordings
 
   e2e-web:
-    needs: compile
+    needs: compile-web
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
@@ -271,7 +266,7 @@ jobs:
       - name: Fetch compiled source
         uses: actions/download-artifact@v8
         with:
-          name: compiled-ubuntu-22.04
+          name: compiled-web
           path: build
 
       - name: Run tests
@@ -288,7 +283,7 @@ jobs:
           path: playwright-report
 
   preview-web:
-    needs: [compile, storybook]
+    needs: [compile-web, storybook]
     # Only run for PRs from branches within the same repository, not forks.
     # Skip Dependabot PRs too: they don't get the repo's Actions secrets, so
     # the Cloudflare deploy has no API token and always fails.
@@ -308,7 +303,7 @@ jobs:
       - name: Fetch compiled source
         uses: actions/download-artifact@v8
         with:
-          name: compiled-ubuntu-22.04
+          name: compiled-web
           path: build
 
       - name: Fetch storybook build
@@ -356,7 +351,7 @@ jobs:
       - name: Fetch compiled source
         uses: actions/download-artifact@v8
         with:
-          name: compiled-ubuntu-22.04
+          name: compiled-web
           path: build
 
       - name: Publish
