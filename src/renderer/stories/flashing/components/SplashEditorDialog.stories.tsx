@@ -44,7 +44,7 @@ export const monoLocalFirmware: React.FC = () => (
   >
     <SplashEditorDialog
       target="local-firmware-id"
-      allowApplyAndContinue
+      isLocalFile
       onClose={() => {}}
       onApplied={() => {}}
     />
@@ -75,7 +75,7 @@ export const grayscaleCloudFirmware: React.FC = () => (
   >
     <SplashEditorDialog
       target="cloud-firmware-id"
-      allowApplyAndContinue={false}
+      isLocalFile={false}
       onClose={() => {}}
       onApplied={() => {}}
     />

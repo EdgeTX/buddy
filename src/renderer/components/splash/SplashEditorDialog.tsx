@@ -30,18 +30,18 @@ import {
 type Props = {
   /** A real, already-registered local firmware id. */
   target: string;
-  /** Only true when opened from the Local file tab, where the original
-   * upload is retained on disk and re-selecting it is trivial - for
-   * GitHub/CloudBuild origins, "applying" would silently overwrite the
-   * originally selected release/target with no easy way back. */
-  allowApplyAndContinue: boolean;
+  /** True when opened from the Local file tab, where the original file is
+   * still on disk. For GitHub/CloudBuild firmware, continuing replaces the
+   * selected release/target and the patched firmware is only held in
+   * memory, so it's saved to disk first and nothing is lost. */
+  isLocalFile: boolean;
   onClose: () => void;
   onApplied: (patchedFirmwareId: string) => void;
 };
 
 const SplashEditorDialog: React.FC<Props> = ({
   target,
-  allowApplyAndContinue,
+  isLocalFile,
   onClose,
   onApplied,
 }) => {
@@ -149,20 +149,47 @@ const SplashEditorDialog: React.FC<Props> = ({
     }
   };
 
-  const handleSave = async (): Promise<void> => {
-    const patched = await applyPatch().catch((e: Error) => {
-      void message.error(e.message);
-      return undefined;
-    });
-    if (patched) {
-      const decoded = base64ArrayBuffer.decode(patched.base64Data);
+  const patchAndSave = async (): Promise<string | undefined> => {
+    try {
+      const patched = await applyPatch();
+      if (!patched) {
+        return undefined;
+      }
       await saveFirmwareFile(
         patched.name || `${patched.id}.bin`,
-        decoded,
+        base64ArrayBuffer.decode(patched.base64Data),
         t(`Firmware data`)
       );
-      void message.success(t(`Firmware file saved`));
+      return patched.id;
+    } catch (e) {
+      // Closing the browser's save dialog isn't an error: stay in the editor
+      if ((e as Error).name !== "AbortError") {
+        void message.error((e as Error).message);
+      }
+      return undefined;
+    }
+  };
+
+  const handleSave = async (): Promise<void> => {
+    if (await patchAndSave()) {
+      if (isLocalFile) {
+        void message.success(t(`Firmware file saved`));
+      } else {
+        // Flashing from the current tab would use the original firmware
+        void message.success(
+          t(`Firmware file saved. To flash it, open it in the Local file tab.`),
+          8
+        );
+      }
       onClose();
+    }
+  };
+
+  const handleSaveAndContinue = async (): Promise<void> => {
+    const patchedId = await patchAndSave();
+    if (patchedId) {
+      void message.success(t(`Firmware file saved`));
+      onApplied(patchedId);
     }
   };
 
@@ -196,21 +223,17 @@ const SplashEditorDialog: React.FC<Props> = ({
         >
           {t(`Save patched firmware`)}
         </Button>,
-        ...(allowApplyAndContinue
-          ? [
-              <Button
-                key="apply"
-                type="primary"
-                disabled={!result?.packed}
-                loading={busy}
-                onClick={() => {
-                  void handleApply();
-                }}
-              >
-                {t(`Apply and continue`)}
-              </Button>,
-            ]
-          : []),
+        <Button
+          key="continue"
+          type="primary"
+          disabled={!result?.packed}
+          loading={busy}
+          onClick={() => {
+            void (isLocalFile ? handleApply() : handleSaveAndContinue());
+          }}
+        >
+          {isLocalFile ? t(`Apply and continue`) : t(`Save and continue`)}
+        </Button>,
       ];
 
   const renderBody = (): React.ReactNode => {

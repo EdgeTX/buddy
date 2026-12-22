@@ -199,7 +199,7 @@ const EditSplashButton: React.FC<Props> = ({
       {dialogOpen && dialogTarget && (
         <SplashEditorDialog
           target={dialogTarget}
-          allowApplyAndContinue={isLocal}
+          isLocalFile={isLocal}
           onClose={() => setDialogOpen(false)}
           onApplied={(id) => {
             setDialogOpen(false);

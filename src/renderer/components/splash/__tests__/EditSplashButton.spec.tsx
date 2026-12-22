@@ -72,9 +72,9 @@ describe("<EditSplashButton /> - CloudBuild flow", () => {
     });
     expect(screen.queryByText("Cloudbuild download")).not.toBeInTheDocument();
 
-    // Origin was CloudBuild, not the Local file tab, so re-applying would
-    // silently overwrite the original release/target selection with no
-    // easy way back - "Apply and continue" must not be offered here.
+    // Origin was CloudBuild, not the Local file tab, so the patched firmware
+    // must be saved to disk before it replaces the release/target selection.
+    await screen.findByRole("button", { name: /Save and continue/i });
     expect(
       screen.queryByRole("button", { name: /Apply and continue/i })
     ).not.toBeInTheDocument();
@@ -138,8 +138,8 @@ describe("<EditSplashButton /> - GitHub releases flow", () => {
       selector: ".ant-modal-title",
     });
 
-    // Origin was the GitHub tab, not the Local file tab, so "Apply and
-    // continue" must not be offered here either.
+    // Origin was the GitHub tab, so the same applies here.
+    await screen.findByRole("button", { name: /Save and continue/i });
     expect(
       screen.queryByRole("button", { name: /Apply and continue/i })
     ).not.toBeInTheDocument();
@@ -179,5 +179,8 @@ describe("<EditSplashButton /> - Local file flow", () => {
       name: /Apply and continue/i,
     });
     expect(applyButton).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Save and continue/i })
+    ).not.toBeInTheDocument();
   });
 });
