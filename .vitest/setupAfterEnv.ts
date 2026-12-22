@@ -24,6 +24,10 @@ dotenv.config();
 // change the snapshots with every antd update
 defaultConfig.hashed = false;
 
+// Tests don't look at antd's styles, and with them jsdom takes many times
+// longer to find elements
+defaultConfig.zeroRuntime = true;
+
 vi.mock("shared/dfu", () => ({
   WebDFU: () => {},
 }));
