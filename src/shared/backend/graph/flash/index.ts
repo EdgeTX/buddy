@@ -1,5 +1,5 @@
 import { GraphQLError } from "graphql";
-import config from "shared/backend/config";
+import { fetchRelease } from "shared/backend/services/githubReleases";
 import { decodePrVersion, delay, hexString, isPrVersion } from "shared/tools";
 import { TypeOf } from "shared/backend/types";
 import { createBuilder } from "shared/backend/utils/builder";
@@ -196,16 +196,8 @@ builder.mutationType({
           firmwareBundleUrl = prBuild.url;
         } else {
           // github firmware
-          firmwareBundleUrl = (
-            await context.github(
-              "GET /repos/{owner}/{repo}/releases/tags/{tag}",
-              {
-                owner: config.github.organization,
-                repo: config.github.repos.firmware,
-                tag: firmware.version,
-              }
-            )
-          ).data.assets.find((asset) =>
+          const release = await fetchRelease(context.github, firmware.version);
+          firmwareBundleUrl = release?.assets.find((asset) =>
             asset.name.includes("firmware")
           )?.browser_download_url;
 

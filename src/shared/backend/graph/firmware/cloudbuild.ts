@@ -1,7 +1,7 @@
 import { GraphQLError } from "graphql";
 import semver from "semver";
-import config from "shared/backend/config";
 import type { Release as CloudRelease } from "shared/backend/services/cloudbuild";
+import { fetchReleases } from "shared/backend/services/githubReleases";
 import { createBuilder } from "shared/backend/utils/builder";
 
 const builder = createBuilder();
@@ -121,13 +121,7 @@ builder.queryType({
         // failure fall back to cloudbuild's releases instead of failing.
         const [cloudTargets, githubReleases] = await Promise.all([
           cloudbuild.fetchTargets(),
-          github("GET /repos/{owner}/{repo}/releases", {
-            owner: config.github.organization,
-            repo: config.github.repos.firmware,
-          }).then(
-            (response) => response.data,
-            () => undefined
-          ),
+          fetchReleases(github).catch(() => undefined),
         ]);
 
         const releases = githubReleases

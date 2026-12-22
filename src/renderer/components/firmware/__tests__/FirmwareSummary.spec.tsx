@@ -1,4 +1,6 @@
+import { gql, InMemoryCache } from "@apollo/client";
 import { MockedProvider } from "@apollo/client/testing";
+import { GraphQLError } from "graphql";
 import React from "react";
 import {
   firmwareReleaseInfoQuery,
@@ -44,6 +46,114 @@ describe("<FirmwareSummary />", () => {
       );
       await screen.findByText(release.name);
       expect(screen.queryByAltText("EdgeTX logo")).toBeFalsy();
+    });
+
+    describe("when the lookup fails", () => {
+      it("should render the names picked from CloudBuild", async () => {
+        const cache = new InMemoryCache();
+        cache.writeQuery({
+          query: gql`
+            query {
+              cloudTargets {
+                releases {
+                  id
+                  name
+                }
+                targets {
+                  id
+                  name
+                }
+              }
+            }
+          `,
+          data: {
+            cloudTargets: {
+              __typename: "CloudTargets",
+              releases: [
+                {
+                  __typename: "Release",
+                  id: "v3.0.0-rc1",
+                  name: 'EdgeTX "Milky Way" v3.0.0-rc1',
+                },
+              ],
+              targets: [
+                { __typename: "Target", id: "t20", name: "Jumper T20" },
+              ],
+            },
+          },
+        });
+
+        render(
+          <MockedProvider mocks={[]} cache={cache}>
+            <FirmwareSummary target="t20" version="v3.0.0-rc1" />
+          </MockedProvider>
+        );
+
+        expect(
+          await screen.findByText('EdgeTX "Milky Way" v3.0.0-rc1')
+        ).toBeVisible();
+        expect(screen.getByText("Jumper T20")).toBeVisible();
+        expect(screen.queryByText("Unknown firmware")).not.toBeInTheDocument();
+      });
+
+      it("should render the picked version and target without any names", async () => {
+        render(
+          <MockedProvider mocks={[]}>
+            <FirmwareSummary target="t20" version="v3.0.0-rc1" />
+          </MockedProvider>
+        );
+
+        expect(await screen.findByText("v3.0.0-rc1")).toBeVisible();
+        expect(screen.getByText("t20")).toBeVisible();
+      });
+
+      it("should keep the release name if only the target name fails", async () => {
+        const { request, result } = firmwareReleaseInfoQuery(0);
+        const { edgeTxRelease } = (
+          result as { data: { edgeTxRelease: Record<string, unknown> } }
+        ).data;
+
+        render(
+          <MockedProvider
+            mocks={[
+              {
+                request,
+                result: {
+                  data: {
+                    edgeTxRelease: {
+                      ...edgeTxRelease,
+                      firmwareBundle: { id: "", target: null },
+                    },
+                  },
+                  errors: [new GraphQLError("Failed to fetch")],
+                },
+              },
+            ]}
+          >
+            <FirmwareSummary target="nv-14" version="v2.5.0" />
+          </MockedProvider>
+        );
+
+        expect(await screen.findByText(release.name)).toBeVisible();
+        expect(screen.getByText("nv-14")).toBeVisible();
+      });
+    });
+
+    it("should render unknown firmware if the release doesn't exist", async () => {
+      render(
+        <MockedProvider
+          mocks={[
+            {
+              request: firmwareReleaseInfoQuery(0).request,
+              result: { data: { edgeTxRelease: null } },
+            },
+          ]}
+        >
+          <FirmwareSummary target="nv-14" version="v2.5.0" />
+        </MockedProvider>
+      );
+
+      expect(await screen.findByText("Unknown firmware")).toBeVisible();
     });
   });
 

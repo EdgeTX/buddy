@@ -1,5 +1,9 @@
 import { GraphQLError } from "graphql";
 import config from "shared/backend/config";
+import {
+  fetchRelease,
+  fetchReleases,
+} from "shared/backend/services/githubReleases";
 import { createBuilder } from "shared/backend/utils/builder";
 
 const builder = createBuilder();
@@ -61,15 +65,9 @@ builder.queryType({
     edgeTxReleases: t.field({
       type: [EdgeTxRelease],
       resolve: async (_, __, { github }) => {
-        const releasesRequest = await github(
-          "GET /repos/{owner}/{repo}/releases",
-          {
-            owner: config.github.organization,
-            repo: config.github.repos.firmware,
-          }
-        );
+        const releases = await fetchReleases(github);
 
-        return releasesRequest.data.map((release) => ({
+        return releases.map((release) => ({
           id: release.tag_name,
           name: release.name ?? release.tag_name,
           description: release.body_text,
@@ -89,24 +87,11 @@ builder.queryType({
         id: t.arg.id({ required: true }),
       },
       resolve: async (_, { id }, { github }) => {
-        const releaseRequest = await github(
-          "GET /repos/{owner}/{repo}/releases/tags/{tag}",
-          {
-            owner: config.github.organization,
-            repo: config.github.repos.firmware,
-            tag: id.toString(),
-          }
-        ).catch((e: { status?: number } | Error) => {
-          if ("status" in e && e.status && e.status === 404) {
-            return undefined;
-          }
-          throw e as Error;
-        });
+        const release = await fetchRelease(github, id.toString());
 
-        if (!releaseRequest) {
+        if (!release) {
           return null;
         }
-        const release = releaseRequest.data;
 
         return {
           id: release.tag_name,
