@@ -151,7 +151,7 @@ The application is split into different contexts
 This application makes use of [`GraphQL`](https://graphql.org/) to request data across process boundary. Meaning that the `renderer` process
 is always entirely separated from the GraphQL execution environment.
 
-[Apollo Bus Link](https://github.com/freshollie/apollo-bus-link) is used to facilitate the communication between the GraphQL execution process
+[`shared/bus-link`](src/shared/bus-link) (based on [Apollo Bus Link](https://github.com/freshollie/apollo-bus-link)) is used to facilitate the communication between the GraphQL execution process
 in Electron or Webworker environments.
 
 <p align="center">
