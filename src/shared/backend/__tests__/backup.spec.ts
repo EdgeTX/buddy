@@ -1,6 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
 import gql from "graphql-tag";
-import { MockedFunction } from "vitest";
 import { createExecutor } from "test-utils/backend";
 import getOriginPrivateDirectory from "native-file-system-adapter/src/getOriginPrivateDirectory";
 import nodeAdapter from "native-file-system-adapter/src/adapters/node";
@@ -10,9 +9,7 @@ import path from "path";
 import { strToU8, zipSync } from "fflate";
 import { MAX_MODELS_BW, MAX_MODELS_COLOR } from "shared/firmware-constants";
 
-const requestWritableDirectory = vitest.fn() as MockedFunction<
-  typeof window.showDirectoryPicker
->;
+const requestWritableDirectory = vitest.fn<typeof window.showDirectoryPicker>();
 
 const backend = createExecutor({
   fileSystem: {
@@ -61,7 +58,7 @@ const createBackupZip = (
         ),
       },
       { level: 6 }
-    ) as Uint8Array
+    )
   );
 
 /**

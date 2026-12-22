@@ -35,12 +35,11 @@ const DeviceList: React.FC<Props> = ({
       dataSource={
         loading
           ? times(3).map(
-              (_, i) =>
-                ({
-                  id: i.toString(),
-                  vendorId: i.toString(),
-                  productId: i.toString(),
-                } as Device)
+              (_, i): Device => ({
+                id: i.toString(),
+                vendorId: i.toString(),
+                productId: i.toString(),
+              })
             )
           : devices
       }

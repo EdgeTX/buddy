@@ -5,7 +5,7 @@ import environment from "shared/environment";
 
 const saveFirmwareFile = async (
   name: string,
-  data: ArrayBufferLike,
+  data: ArrayBuffer,
   fileTypeDescription: string
 ): Promise<void> => {
   if (

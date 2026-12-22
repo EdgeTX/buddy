@@ -39,8 +39,7 @@ const firmwareBundle = async (url: string): Promise<ZipInfoRaw> => {
             .then((buffer) => new Blob([buffer]));
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        return firmwareBundleBlobs[url]!;
+        return firmwareBundleBlobs[url];
       })()
     : new ZipHTTPRangeReader(url);
 
@@ -80,8 +79,8 @@ export const firmwareTargets = async (
   }
 
   // We have to have just assigned this
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  return firmwareTargetsCache[firmwareBundleUrl]!;
+
+  return firmwareTargetsCache[firmwareBundleUrl];
 };
 
 const firmwareFileNameToId = (fileName: string): string => {

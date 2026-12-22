@@ -121,7 +121,7 @@ describe("<SplashEditorDialog />", () => {
       expect(savedFirst).toBe(true);
       const [name, data] = mockSave.mock.calls[0]!;
       expect(name).toBe("x7-v2.11.0-splash.bin");
-      expect(Buffer.from(data as ArrayBuffer)).toEqual(patchedBytes);
+      expect(Buffer.from(data)).toEqual(patchedBytes);
     });
 
     it("should stay in the editor when the save dialog is cancelled", async () => {

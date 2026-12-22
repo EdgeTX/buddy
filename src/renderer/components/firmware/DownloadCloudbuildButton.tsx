@@ -73,7 +73,6 @@ const DownloadCloudbuildButton: React.FC<Props> = ({
       }));
       createFirmware(fwParams)
         .then((buildStatus) => {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           onStatus(buildStatus);
         })
         .catch((err: Error) => {
@@ -82,7 +81,6 @@ const DownloadCloudbuildButton: React.FC<Props> = ({
     } else {
       firmwareStatus(fwParams)
         .then((buildStatus) => {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           onStatus(buildStatus);
         })
         .catch((err: Error) => {

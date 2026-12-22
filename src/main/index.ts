@@ -69,7 +69,7 @@ const createWindow = (): void => {
       // Need these enabled when e2e is running
       contextIsolation: false,
       preload: `${__dirname}/preload.js`,
-    } as electron.WebPreferences,
+    },
   });
 
   if (config.isProduction) mainWindow.setMenu(null);

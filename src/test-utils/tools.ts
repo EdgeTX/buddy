@@ -24,7 +24,7 @@ export const waitForStageCompleted = async <
   },
   S extends string
 >(
-  queue: AsyncIterator<T, any, undefined>,
+  queue: AsyncIterator<T>,
   stage: S
 ): Promise<void> => {
   while (true) {
@@ -35,8 +35,9 @@ export const waitForStageCompleted = async <
         return;
       }
 
-      if (job.stages[stage]?.error) {
-        throw new Error(job.stages[stage]?.error ?? "");
+      const error = job.stages[stage]?.error;
+      if (error) {
+        throw new Error(error);
       }
     } else {
       return;

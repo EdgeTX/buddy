@@ -2,7 +2,6 @@ import { MockedResponse } from "@apollo/client/testing";
 import gql from "graphql-tag";
 import { exampleTargetsList } from "test-utils/data";
 
-// eslint-disable-next-line import/prefer-default-export
 export const pickSdcardDirectoryMutation = (id?: string): MockedResponse => ({
   request: {
     query: gql`

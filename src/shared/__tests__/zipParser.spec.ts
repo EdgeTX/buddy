@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-explicit-any */
 import { describe, it, expect } from "vitest";
 import { strToU8, zipSync } from "fflate";
 import { extractYamlFromZip, parseYamlFile } from "shared/zipParser";
@@ -18,7 +17,7 @@ const createZipWithModels = (
         ])
       ),
       { level: 6 }
-    ) as Uint8Array
+    )
   );
 
 /**
@@ -33,7 +32,7 @@ const createZipWithFiles = (
         files.map((file) => [file.path, strToU8(file.content)])
       ),
       { level: 6 }
-    ) as Uint8Array
+    )
   );
 
 const createModelYaml = (name: string, modelId = 1) =>

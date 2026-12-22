@@ -685,16 +685,13 @@ builder.objectFields(SdcardDirectory, (t) => ({
 
       if (modelsDirectoryHandle) {
         const modelFiles = await arrayFromAsync(modelsDirectoryHandle.values());
-        const modelFileConfigs = await Promise.all(
-          modelFiles
-            .filter(
-              (file): file is FileSystemFileHandle =>
-                file.kind === "file" && isValidModelFile(file.name)
-            )
-            .map((file) => file.name.replace(".yml", ""))
-        );
 
-        return modelFileConfigs;
+        return modelFiles
+          .filter(
+            (file): file is FileSystemFileHandle =>
+              file.kind === "file" && isValidModelFile(file.name)
+          )
+          .map((file) => file.name.replace(".yml", ""));
       }
       return [];
     },
@@ -746,16 +743,12 @@ builder.objectFields(SdcardDirectory, (t) => ({
           return validThemeDirectories;
         }
 
-        const themeFileConfigs = await Promise.all(
-          themeFiles
-            .filter(
-              (file): file is FileSystemFileHandle =>
-                file.kind === "file" && file.name.endsWith(".yml")
-            )
-            .map((file) => file.name.replace(".yml", ""))
-        );
-
-        return themeFileConfigs;
+        return themeFiles
+          .filter(
+            (file): file is FileSystemFileHandle =>
+              file.kind === "file" && file.name.endsWith(".yml")
+          )
+          .map((file) => file.name.replace(".yml", ""));
       }
       return [];
     },

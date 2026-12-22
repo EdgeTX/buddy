@@ -2,8 +2,8 @@
 /* eslint-disable @typescript-eslint/restrict-template-expressions */
 /* eslint-disable no-bitwise */
 /* eslint-disable no-restricted-syntax */
-/* eslint-disable functional/no-this-expression */
-/* eslint-disable functional/no-class */
+/* eslint-disable functional/no-this-expressions */
+/* eslint-disable functional/no-classes */
 /**
  * Credit goes to https://github.com/flipperdevices/webdfu for this sourcecode,
  * we have made some additions as the main library is unmaintained and has some
@@ -188,7 +188,7 @@ export class WebDFU {
 
   write(
     xfer_size: number,
-    data: ArrayBuffer,
+    data: ArrayBuffer | Uint8Array,
     options?: Partial<DFUseWriteOptions>
   ): WebDFUProcessWrite {
     const process = new WebDFUProcessWrite();
@@ -404,25 +404,22 @@ export class WebDFU {
       const rawConfig = await this.readConfigurationDescriptor(configIndex);
       const configDesc = parseConfigurationDescriptor(rawConfig);
       const configValue = configDesc.bConfigurationValue;
-      configs[configValue] = {};
+      const interfaces: Record<number, Record<number, number | string>> = {};
+      configs[configValue] = interfaces;
 
       // Retrieve string indices for interface names
-      for (let desc of configDesc.descriptors) {
+      for (const desc of configDesc.descriptors) {
         if (desc.bDescriptorType === DT_INTERFACE) {
-          desc = desc as WebDFUInterfaceDescriptor;
+          const { bInterfaceNumber, bAlternateSetting, iInterface } =
+            desc as WebDFUInterfaceDescriptor;
 
-          if (!configs[configValue]?.[desc.bInterfaceNumber]) {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            configs[configValue]![desc.bInterfaceNumber] = {};
-          }
+          interfaces[bInterfaceNumber] = {
+            ...interfaces[bInterfaceNumber],
+            [bAlternateSetting]: iInterface,
+          };
 
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          configs[configValue]![desc.bInterfaceNumber]![
-            desc.bAlternateSetting
-          ] = desc.iInterface;
-
-          if (desc.iInterface > 0) {
-            allStringIndices.add(desc.iInterface);
+          if (iInterface > 0) {
+            allStringIndices.add(iInterface);
           }
         }
       }
@@ -499,10 +496,7 @@ export class WebDFU {
     const confValue =
       this.currentInterfaceSettings.configuration.configurationValue;
 
-    if (
-      !this.device.configuration ||
-      this.device.configuration.configurationValue !== confValue
-    ) {
+    if (this.device.configuration?.configurationValue !== confValue) {
       await this.device.selectConfiguration(confValue);
     }
 
@@ -517,6 +511,8 @@ export class WebDFU {
 
     const altSetting = this.currentInterfaceSettings.alternate.alternateSetting;
     const intf = this.device.configuration.interfaces[intfNumber];
+    // The typings say an interface always has an alternate, but don't rely on it
+    // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
     if (!intf?.alternate || intf.alternate.alternateSetting !== altSetting) {
       await this.device.selectAlternateInterface(intfNumber, altSetting);
     }
@@ -627,8 +623,13 @@ export class WebDFU {
     }
   }
 
-  private download(data: ArrayBuffer, blockNum: number) {
-    return this.requestOut(dfuCommands.DOWNLOAD, data, blockNum);
+  private download(data: ArrayBuffer | Uint8Array, blockNum: number) {
+    // The DOM types rule out SharedArrayBuffer-backed views, which we never use
+    return this.requestOut(
+      dfuCommands.DOWNLOAD,
+      data as BufferSource,
+      blockNum
+    );
   }
 
   private upload(length: number, blockNum: number) {
@@ -712,13 +713,15 @@ export class WebDFU {
       await this.abortToIdle();
     }
 
-    return new Blob(blocks, { type: "application/octet-stream" });
+    return new Blob(blocks as DataView<ArrayBuffer>[], {
+      type: "application/octet-stream",
+    });
   }
 
   private async doWrite(
     process: WebDFUProcessWrite,
     xfer_size: number,
-    data: ArrayBuffer,
+    data: ArrayBuffer | Uint8Array,
     manifestationTolerant = true
   ): Promise<void> {
     let bytesSent = 0;
@@ -831,7 +834,7 @@ export class WebDFU {
   private async doDfuseWrite(
     process: WebDFUProcessWrite,
     xfer_size: number,
-    data: ArrayBuffer,
+    data: ArrayBuffer | Uint8Array,
     options: Partial<DFUseWriteOptions> = defaultDFuseWriteOptions
   ) {
     if (!this.dfuseMemoryInfo || this.dfuseMemoryInfo.segments.length < 1) {

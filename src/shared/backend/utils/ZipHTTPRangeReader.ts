@@ -1,5 +1,5 @@
-/* eslint-disable functional/no-this-expression */
-/* eslint-disable functional/no-class */
+/* eslint-disable functional/no-this-expressions */
+/* eslint-disable functional/no-classes */
 import ky from "ky";
 import { Reader } from "unzipit";
 import config from "shared/backend/config";

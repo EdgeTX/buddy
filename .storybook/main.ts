@@ -13,31 +13,33 @@ const config: StorybookConfig = {
     name: "@storybook/react-webpack5",
     options: {},
   },
-  webpackFinal: (config) => {
-    config.resolve = config.resolve ?? {};
-    config.resolve.modules = [...(config.resolve.modules ?? []), "./src"];
+  webpackFinal: (webpackConfig) => ({
+    ...webpackConfig,
 
-    config.plugins = [
-      ...(config.plugins ?? []),
+    resolve: {
+      ...webpackConfig.resolve,
+      modules: [...(webpackConfig.resolve?.modules ?? []), "./src"],
+    },
+
+    plugins: [
+      ...(webpackConfig.plugins ?? []),
       new webpack.ProvidePlugin({
         process: "process/browser",
         Buffer: ["buffer", "Buffer"],
       }),
-    ];
+    ],
 
     // Storybook feature-detects these React 18 hooks and falls back to its
     // own shims on React 17, but webpack still warns about the named imports
-    config.ignoreWarnings = [
-      ...(config.ignoreWarnings ?? []),
+    ignoreWarnings: [
+      ...(webpackConfig.ignoreWarnings ?? []),
       {
         module: /node_modules[\\/](@storybook[\\/][^\\/]+|storybook)[\\/]/,
         message:
           /export '(useSyncExternalStore|useInsertionEffect)' \(imported as '\w+'\) was not found in 'react'/,
       },
-    ];
-
-    return config;
-  },
+    ],
+  }),
 };
 
 export default config;

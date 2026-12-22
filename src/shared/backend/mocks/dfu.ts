@@ -123,7 +123,7 @@ export const createDfuMock = (faster?: boolean): typeof dfu => {
         }
         return {
           events,
-        } as WriteProcess;
+        };
       },
       close: () => Promise.resolve(),
       forceUnprotect: async () => {
@@ -143,7 +143,7 @@ export const createDfuMock = (faster?: boolean): typeof dfu => {
 
   const connect = async (device: USBDevice): Promise<WebDFU> => {
     // It does change the type...
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+
     await delay(faster ? 100 : 1000);
 
     if (device === badDevice) {

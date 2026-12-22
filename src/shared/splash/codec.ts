@@ -28,7 +28,7 @@ import { SPLASH_FORMATS, SplashFormat } from "./boards";
 
 /* eslint-disable no-bitwise */
 
-// eslint-disable-next-line functional/no-class
+// eslint-disable-next-line functional/no-classes
 export class SplashCodecError extends Error {}
 
 export type SplashLocation = {
@@ -221,7 +221,7 @@ export function encodeSplash(
         const isBlack = pixelsView.getUint8(y * width + x) < 128;
         if (isBlack) {
           const idx = width * Math.floor(y / 8) + x;
-          packed[idx] |= 1 << y % 8;
+          packed[idx] = (packed[idx] ?? 0) | (1 << y % 8);
         }
       }
     }
@@ -236,7 +236,7 @@ export function encodeSplash(
       const gray = pixelsView.getUint8(y * width + x);
       const nibble = Math.floor(((255 - gray) * 15) / 255);
       const idx = rowPairIndex + x;
-      raw[idx] |= y % 2 === 1 ? nibble << 4 : nibble;
+      raw[idx] = (raw[idx] ?? 0) | (y % 2 === 1 ? nibble << 4 : nibble);
     }
   }
 

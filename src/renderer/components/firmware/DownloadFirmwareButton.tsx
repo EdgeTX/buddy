@@ -36,7 +36,7 @@ const DownloadFirmwareButton: React.FC<Props> = ({
 
   const promptAndDownload = async (
     name: string,
-    data: ArrayBufferLike
+    data: ArrayBuffer
   ): Promise<void> => saveFirmwareFile(name, data, t(`Firmware data`));
 
   const download = async (): Promise<void> => {

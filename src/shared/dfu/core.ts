@@ -1,5 +1,5 @@
 /* eslint-disable no-bitwise */
-/* eslint-disable functional/no-class */
+/* eslint-disable functional/no-classes */
 export type DFUseMemorySegment = {
   start: number;
   end: number;

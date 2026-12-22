@@ -32,7 +32,7 @@ export default () => {
                 ""
             );
           });
-        result.finally(() => {
+        void result.finally(() => {
           setLoading(false);
         });
 

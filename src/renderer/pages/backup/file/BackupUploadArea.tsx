@@ -170,7 +170,7 @@ const BackupUploadArea: React.FC<Props> = ({
             uploadedFile.name.endsWith(".yaml")
           ) {
             // Process individual YAML file
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
             const parsed: ParsedYamlFile = parseYamlFile(
               uploadedFile.base64Data,
               uploadedFile.name
@@ -178,11 +178,11 @@ const BackupUploadArea: React.FC<Props> = ({
 
             const newItem: ModelItem = {
               id: `individual-${uploadedFile.name}-${Date.now()}`,
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
               fileName: parsed.fileName,
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
               displayName: resolveDisplayName(parsed.content, parsed.fileName),
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
               content: parsed.content,
               source: "individual",
             };
@@ -391,7 +391,7 @@ const BackupUploadArea: React.FC<Props> = ({
                     f.name.endsWith(".yaml")
                   ) {
                     // Process individual YAML file
-                    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
                     const parsed: ParsedYamlFile = parseYamlFile(
                       base64Data,
                       f.name
@@ -399,14 +399,14 @@ const BackupUploadArea: React.FC<Props> = ({
 
                     const newItem: ModelItem = {
                       id: `individual-${f.name}-${Date.now()}-${Math.random()}`,
-                      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
                       fileName: parsed.fileName,
-                      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
                       displayName: resolveDisplayName(
                         parsed.content,
                         parsed.fileName
                       ),
-                      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
                       content: parsed.content,
                       source: "individual",
                     };
@@ -681,7 +681,7 @@ const BackupUploadArea: React.FC<Props> = ({
                           f.name.endsWith(".yaml")
                         ) {
                           // Process individual YAML file
-                          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
                           const parsed: ParsedYamlFile = parseYamlFile(
                             base64Data,
                             f.name
@@ -691,14 +691,14 @@ const BackupUploadArea: React.FC<Props> = ({
                             id: `individual-${
                               f.name
                             }-${Date.now()}-${Math.random()}`,
-                            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
                             fileName: parsed.fileName,
-                            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
                             displayName: resolveDisplayName(
                               parsed.content,
                               parsed.fileName
                             ),
-                            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
                             content: parsed.content,
                             source: "individual",
                           };

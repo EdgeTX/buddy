@@ -50,9 +50,8 @@ const JobStatusModal: React.FC<Props> = ({
       <Progress
         key={activeStep}
         // Round to 2dp
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
         percent={Math.round(stepProgress * 100) / 100}
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         status={stepError ? "exception" : "active"}
       />
       {stepDetails && (

@@ -129,9 +129,9 @@ const streamToString = (stream: Readable): Promise<string> => {
     // In browser we can use the download event
     if (download) {
       expect(download.suggestedFilename()).toBe(expected.fileName);
-      expect(
-        md5(await streamToString((await download.createReadStream())!))
-      ).toBe(expected.fileHash);
+      expect(md5(await streamToString(await download.createReadStream()))).toBe(
+        expected.fileHash
+      );
     } else {
       // In electron we have to read the download path
       const expectedFilePath = path.join(tempDownloadDir, expected.fileName);

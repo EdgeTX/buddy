@@ -88,7 +88,7 @@ describe("<BackupCreateFlow />", () => {
       </MockedProvider>
     );
 
-    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+    // eslint-disable-next-line testing-library/no-node-access
     expect(container.firstChild).toHaveStyle({
       display: "flex",
       flexDirection: "column",
@@ -138,7 +138,7 @@ describe("<BackupCreateFlow />", () => {
       </MockedProvider>
     );
 
-    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+    // eslint-disable-next-line testing-library/no-node-access
     const mainDiv = container.firstChild as HTMLElement;
     expect(mainDiv).toHaveStyle({ gap: "16px" });
   });

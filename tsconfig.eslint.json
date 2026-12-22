@@ -1,8 +1,12 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "allowJs": true
-  },
-  "include": ["**/*.js", "**/*.ts", "**/*.tsx", "./locales/**/*.json"],
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.mts",
+    // Wildcards skip folders that start with a dot
+    "./.storybook/*",
+    "./locales/**/*.json"
+  ],
   "exclude": ["**/node_modules", "**/build", "**/dist"]
 }

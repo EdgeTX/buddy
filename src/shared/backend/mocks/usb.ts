@@ -17,7 +17,7 @@ export const lockedDevice = {
   opened: true,
   reset() {
     // @ts-expect-error we are changing this but oh well
-    // eslint-disable-next-line functional/no-this-expression
+    // eslint-disable-next-line functional/no-this-expressions
     this.opened = false;
   },
   close: () => Promise.resolve(),

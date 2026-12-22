@@ -1,5 +1,4 @@
 import gql from "graphql-tag";
-import { MockedFunction } from "vitest";
 import nock from "nock";
 import { createExecutor } from "test-utils/backend";
 import getOriginPrivateDirectory from "native-file-system-adapter/src/getOriginPrivateDirectory";
@@ -10,9 +9,7 @@ import { directorySnapshot, waitForStageCompleted } from "test-utils/tools";
 import path from "path";
 import { SdcardWriteJobType } from "shared/backend/graph/sdcard";
 
-const requestWritableDirectory = vitest.fn() as MockedFunction<
-  typeof window.showDirectoryPicker
->;
+const requestWritableDirectory = vitest.fn<typeof window.showDirectoryPicker>();
 
 const backend = createExecutor({
   fileSystem: {

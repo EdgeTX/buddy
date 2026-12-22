@@ -95,12 +95,12 @@ describe("<CollisionModal />", () => {
     const { baseElement } = render(<CollisionModal {...defaultProps} />);
 
     // Should have eye icons for viewing differences (use baseElement for portals)
-    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+    // eslint-disable-next-line testing-library/no-node-access
     const eyeIcons = baseElement.querySelectorAll(".anticon-eye");
     expect(eyeIcons.length).toBeGreaterThan(0);
 
     // Should have edit icons for renaming
-    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+    // eslint-disable-next-line testing-library/no-node-access
     const editIcons = baseElement.querySelectorAll(".anticon-edit");
     expect(editIcons.length).toBeGreaterThan(0);
   });
@@ -188,7 +188,7 @@ describe("<CollisionModal />", () => {
   it("should have warning icon in the title", () => {
     const { baseElement } = render(<CollisionModal {...defaultProps} />);
 
-    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+    // eslint-disable-next-line testing-library/no-node-access
     const warningIcon = baseElement.querySelector(".anticon-warning");
     expect(warningIcon).toBeTruthy();
   });

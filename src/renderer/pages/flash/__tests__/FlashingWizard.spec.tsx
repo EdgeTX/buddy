@@ -52,11 +52,11 @@ describe("pages/FlashingWizard", () => {
     describe("GitHub firmware", () => {
       const releases = exampleReleasesList.filter(
         (release) => !release.isPrerelease
-      )!;
+      );
       const latestReleaseVersion = releases[0]!;
       const preReleases = exampleReleasesList.filter(
         (release) => release.isPrerelease
-      )!;
+      );
 
       it("should auto select the latest available firmware", async () => {
         renderPage("/?source=releases");
