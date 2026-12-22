@@ -85,6 +85,7 @@ const FirmwareStep: StepComponent = ({ onNext }) => {
 
   useEffect(() => {
     if (version === "local" && activeTab !== "file") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setActiveTab("file");
     }
   }, [setActiveTab, version, activeTab]);

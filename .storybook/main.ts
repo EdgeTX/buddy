@@ -28,17 +28,6 @@ const config: StorybookConfig = {
         Buffer: ["buffer", "Buffer"],
       }),
     ],
-
-    // Storybook feature-detects these React 18 hooks and falls back to its
-    // own shims on React 17, but webpack still warns about the named imports
-    ignoreWarnings: [
-      ...(webpackConfig.ignoreWarnings ?? []),
-      {
-        module: /node_modules[\\/](@storybook[\\/][^\\/]+|storybook)[\\/]/,
-        message:
-          /export '(useSyncExternalStore|useInsertionEffect)' \(imported as '\w+'\) was not found in 'react'/,
-      },
-    ],
   }),
 };
 
