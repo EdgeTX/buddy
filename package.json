@@ -57,7 +57,7 @@
   "dependencies": {
     "@ant-design/icons": "6.3.4",
     "@apollo/client": "4.3.12",
-    "@graphql-tools/schema": "^11.0.10",
+    "@graphql-tools/schema": "^11.0.11",
     "@octokit/core": "^3.6.0",
     "@pothos/core": "^3.41.2",
     "@pothos/plugin-simple-objects": "^3.7.1",
