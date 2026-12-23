@@ -42,6 +42,9 @@ cleanup() {
   echo "::error::The new Latest Build was not published"
 }
 trap cleanup EXIT
+# Cancelling the job counts as a failure, or cleanup would see a success
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # A build that waited a long time for a runner can finish after a newer one.
 # Compare with the published build, not with main: commits that only touch the

@@ -16,6 +16,12 @@ on:
       - "**/*.md"
       - ".github/media/**"
 
+# A newer push cancels the build it replaces. Otherwise an older build that
+# finishes last would put the old website back.
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     runs-on: ubuntu-22.04
@@ -355,10 +361,6 @@ jobs:
     permissions:
       contents: read
       deployments: write
-    # One at a time, so the check below can't miss a deploy that is under way
-    concurrency:
-      group: website
-      cancel-in-progress: false
     steps:
       - name: Fetch compiled source
         uses: actions/download-artifact@v8
@@ -366,34 +368,7 @@ jobs:
           name: compiled-web
           path: build
 
-      # A slow or re-run build can get here after a newer one. The website says
-      # which commit it is from in commit.txt. GitHub's deployment records can't
-      # be used for this: they name the newest commit on main, not the built one.
-      - name: Check for a newer deploy
-        id: newer
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          WEBSITE: https://buddy.edgetx.org
-        run: |
-          echo "$GITHUB_SHA" > build/renderer/commit.txt
-
-          live="$(curl -fsS --retry 3 --max-time 20 "$WEBSITE/commit.txt?$GITHUB_RUN_ID" | head -c 41 | tr -d '\n\0')" || live=""
-          if ! [[ "$live" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::notice::The website doesn't say which commit it is from, deploying"
-            exit 0
-          fi
-
-          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$live" --jq .status)" || status=unknown
-          echo "Compared with this build, the website ($live) is: $status"
-          if [ "$status" = ahead ]; then
-            echo "::notice::The website is already on a newer commit, leaving it in place"
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          elif [ "$status" = unknown ]; then
-            echo "::warning::Could not compare with the website's commit, deploying"
-          fi
-
       - name: Publish
-        if: steps.newer.outputs.found != 'true'
         id: cloudflare-publish
         uses: cloudflare/wrangler-action@v4
         with:
