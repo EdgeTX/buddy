@@ -390,49 +390,12 @@ jobs:
           path: app-builds
           merge-multiple: true
 
-      - name: Delete previous latest release
-        if: startsWith(github.ref, 'refs/tags/v') != true
-        run: |
-          # Check if 'latest' release exists and delete it if it does
-          if gh release view latest --repo ${{ github.repository }} &>/dev/null; then
-            echo "Deleting previous 'latest' release"
-            gh release delete latest --yes --repo ${{ github.repository }}
-          else
-            echo "No previous 'latest' release found"
-          fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # Only for main: deleting the tag turns the public "Latest Build" release
-      # into a draft, and only the main build publishes a new one.
-      - name: Update latest tag
-        if: startsWith(github.ref, 'refs/tags/v') != true
-        run: |
-          git config --global user.name "GitHub Actions"
-          git config --global user.email "actions@github.com"
-          
-          # Delete the tag locally and remotely if it exists
-          git tag -d latest 2>/dev/null || true
-          git push origin :refs/tags/latest 2>/dev/null || true
-          
-          # Create new tag pointing to current commit
-          git tag -a latest -m "Latest build"
-          git push origin latest --force
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
+      # Only for main: version tags must leave the public "Latest Build" alone
       - name: Release latest build
         if: startsWith(github.ref, 'refs/tags/v') != true
-        uses: softprops/action-gh-release@v3
-        with:
-          name: "Latest Build"
-          files: |
-            app-builds/*.snap
-            app-builds/*.dmg
-            app-builds/*.msi
-            app-builds/*.AppImage
-          prerelease: true
-          tag_name: latest
+        run: .github/scripts/publish-latest.sh app-builds
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Release tagged build
         if: startsWith(github.ref, 'refs/tags/v')
