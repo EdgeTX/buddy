@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   Modal,
-  List,
   Input,
   Button,
   Typography,
@@ -16,6 +15,7 @@ import {
   EyeOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
+import { Item, ItemList } from "renderer/components/ItemList";
 import { useTranslation } from "react-i18next";
 
 type CollisionInfo = {
@@ -143,10 +143,23 @@ const CollisionModal: React.FC<CollisionModalProps> = ({
       </Typography.Paragraph>
 
       {radioCollisions.length > 0 && (
-        <List
-          dataSource={radioCollisions}
-          renderItem={(collision) => (
-            <List.Item
+        <ItemList>
+          {radioCollisions.map((collision) => (
+            <Item
+              key={collision.fileName}
+              icon={
+                <SettingOutlined
+                  style={{ color: "var(--ant-color-primary)" }}
+                />
+              }
+              title={
+                <Typography.Text strong>
+                  {collision.displayName}
+                </Typography.Text>
+              }
+              description={t(
+                `Radio settings — will be overwritten with "Overwrite all", skipped with "Restore with renames"`
+              )}
               actions={[
                 <Tooltip title={t(`View differences`)}>
                   <Button
@@ -156,34 +169,13 @@ const CollisionModal: React.FC<CollisionModalProps> = ({
                   />
                 </Tooltip>,
               ]}
-            >
-              <List.Item.Meta
-                avatar={
-                  <SettingOutlined
-                    style={{ color: "var(--ant-color-primary)" }}
-                  />
-                }
-                title={
-                  <Typography.Text strong>
-                    {collision.displayName}
-                  </Typography.Text>
-                }
-                description={
-                  <Typography.Text type="secondary">
-                    {t(
-                      `Radio settings — will be overwritten with "Overwrite all", skipped with "Restore with renames"`
-                    )}
-                  </Typography.Text>
-                }
-              />
-            </List.Item>
-          )}
-        />
+            />
+          ))}
+        </ItemList>
       )}
 
-      <List
-        dataSource={modelCollisions}
-        renderItem={(collision) => {
+      <ItemList>
+        {modelCollisions.map((collision) => {
           const newName = renames[collision.fileName];
           const isEditing = editingModel === collision.fileName;
 
@@ -216,7 +208,16 @@ const CollisionModal: React.FC<CollisionModalProps> = ({
           }
 
           return (
-            <List.Item
+            <Item
+              key={collision.fileName}
+              title={
+                <Space orientation="vertical" style={{ width: "100%" }}>
+                  <Typography.Text strong>
+                    {collision.displayName}
+                  </Typography.Text>
+                  {renameContent}
+                </Space>
+              }
               actions={[
                 <Tooltip title={t(`View differences`)}>
                   <Button
@@ -243,21 +244,10 @@ const CollisionModal: React.FC<CollisionModalProps> = ({
                   </Tooltip>
                 ),
               ]}
-            >
-              <List.Item.Meta
-                title={
-                  <Space orientation="vertical" style={{ width: "100%" }}>
-                    <Typography.Text strong>
-                      {collision.displayName}
-                    </Typography.Text>
-                    {renameContent}
-                  </Space>
-                }
-              />
-            </List.Item>
+            />
           );
-        }}
-      />
+        })}
+      </ItemList>
 
       {availableSlots.length > 0 && (
         <Typography.Paragraph type="secondary" style={{ marginTop: 16 }}>

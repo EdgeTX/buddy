@@ -6,7 +6,6 @@ import {
   Divider,
   Space,
   Typography,
-  List,
   Card,
   Empty,
   Skeleton,
@@ -24,6 +23,7 @@ import {
 } from "renderer/shared/layouts";
 import styled from "styled-components";
 import { ExclamationCircleOutlined } from "@ant-design/icons";
+import { ItemList } from "renderer/components/ItemList";
 import SelectableListItem from "renderer/components/SelectableListItem";
 import useSorted from "renderer/hooks/useSorted";
 import { times } from "shared/tools";
@@ -292,49 +292,33 @@ const AssetsTab: React.FC<{ directoryId: string }> = ({ directoryId }) => {
                 styles={{ body: { height: "100%", padding: 0 } }}
               >
                 {selectedPack && !sdcardSoundsQuery.error ? (
-                  <List
-                    size="large"
-                    style={{ height: "100%" }}
-                    dataSource={
-                      !sdcardSoundsQuery.loading
-                        ? availableSounds
-                        : times(4).map((i) => ({
-                            id: i.toString(),
-                            name: i.toString(),
-                          }))
-                    }
-                    renderItem={(item) =>
-                      sdcardSoundsQuery.loading ? (
-                        <Skeleton.Input
-                          style={{ width: "100%" }}
-                          key={item.id}
-                          active
-                        />
-                      ) : (
-                        <SelectableListItem
-                          aria-selected={
-                            selectedSounds.length > 0 &&
-                            selectedSounds.includes(item.id)
-                          }
-                          style={{ textAlign: "center" }}
-                          key={item.id}
-                          onClick={() => {
-                            const emptySounds =
-                              (sdcardInfo?.sounds.ids.length ?? 0) > 0
-                                ? "none"
-                                : undefined;
-                            updateParams({
-                              soundsId: !selectedSounds.includes(item.id)
-                                ? item.id
-                                : emptySounds,
-                            });
-                          }}
-                        >
-                          {item.name}
-                        </SelectableListItem>
-                      )
-                    }
-                  />
+                  <ItemList $large style={{ height: "100%" }}>
+                    {sdcardSoundsQuery.loading
+                      ? times(4).map((i) => (
+                          <li key={i}>
+                            <Skeleton.Input style={{ width: "100%" }} active />
+                          </li>
+                        ))
+                      : availableSounds.map(({ id, name }) => (
+                          <SelectableListItem
+                            aria-selected={selectedSounds.includes(id)}
+                            key={id}
+                            onClick={() => {
+                              const emptySounds =
+                                (sdcardInfo?.sounds.ids.length ?? 0) > 0
+                                  ? "none"
+                                  : undefined;
+                              updateParams({
+                                soundsId: !selectedSounds.includes(id)
+                                  ? id
+                                  : emptySounds,
+                              });
+                            }}
+                          >
+                            {name}
+                          </SelectableListItem>
+                        ))}
+                  </ItemList>
                 ) : (
                   <FullHeightCentered style={{ alignItems: "center" }}>
                     <Empty

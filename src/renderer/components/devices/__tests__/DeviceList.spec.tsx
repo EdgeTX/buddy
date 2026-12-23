@@ -3,7 +3,6 @@ import { render } from "test-utils/testing-library";
 import DeviceList from "renderer/components/devices/DeviceList";
 import { exampleDevices } from "test-utils/data";
 import { screen } from "@testing-library/react";
-import snapshotDiff from "snapshot-diff";
 
 describe("<DeviceList />", () => {
   it("should render loading when device list is loading", () => {
@@ -39,28 +38,17 @@ describe("<DeviceList />", () => {
 
   it("should allow device list to be disabled", () => {
     const device = exampleDevices[0]!;
-    const { rerender, asFragment } = render(<DeviceList devices={[device]} />);
-
-    const before = asFragment();
+    const { rerender } = render(<DeviceList devices={[device]} />);
+    // Each device's actions are a list too
+    expect(screen.getAllByRole("list")[0]).not.toHaveStyle({
+      pointerEvents: "none",
+    });
 
     rerender(<DeviceList devices={[device]} disabled />);
 
-    expect(snapshotDiff(before, asFragment())).toMatchInlineSnapshot(`
-      "Snapshot Diff:
-      - First value
-      + Second value
-
-      @@ -1,9 +1,9 @@
-        <DocumentFragment>
-          <div
-            class="ant-list ant-list-lg ant-list-split css-var-root"
-      -     style="height: 100%; min-width: 350px;"
-      +     style="height: 100%; min-width: 350px; opacity: 0.5; pointer-events: none;"
-          >
-            <div
-              aria-busy="false"
-              aria-live="polite"
-              class="ant-spin css-var-root""
-    `);
+    expect(screen.getAllByRole("list")[0]).toHaveStyle({
+      opacity: "0.5",
+      pointerEvents: "none",
+    });
   });
 });
