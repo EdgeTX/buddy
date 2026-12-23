@@ -23,7 +23,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
+  # --- 1. Quick checks, and the web builds the later jobs use ---
+
+  # One install for all three. Each runs even if another fails, to show every
+  # problem at once.
+  checks:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
@@ -34,6 +38,7 @@ jobs:
           cache: "yarn"
 
       - name: Install
+        id: install
         env:
           PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "true"
@@ -42,24 +47,15 @@ jobs:
       - name: Lint
         run: yarn lint:all
 
-  format:
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v7
-      - name: Use Node.js 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: "yarn"
-
-      - name: Install
-        env:
-          PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "true"
-        run: yarn --immutable --mode=skip-build
-
       - name: Format
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: yarn fmt:check
+
+      - name: Test types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn test:types
+        env:
+          CI: true
 
   test:
     runs-on: ubuntu-22.04
@@ -86,54 +82,6 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-
-  test-types:
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v7
-      - name: Use Node.js 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: "yarn"
-
-      - name: Install
-        env:
-          PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "true"
-        run: yarn --immutable
-
-      - name: Test types
-        run: yarn test:types
-        env:
-          CI: true
-
-  storybook:
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v7
-      - name: Use Node.js 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: "yarn"
-
-      - name: Install
-        env:
-          PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "true"
-        run: yarn --immutable
-
-      - name: Build
-        run: yarn build:storybook
-
-      - name: Store storybook
-        uses: actions/upload-artifact@v7
-        with:
-          name: storybook-static
-          retention-days: 1
-          if-no-files-found: error
-          path: storybook-static
 
   # The web build, for the web tests, the PR preview and buddy.edgetx.org. Kept
   # apart from the desktop builds so the website never waits for a macOS runner.
@@ -164,9 +112,40 @@ jobs:
           if-no-files-found: error
           path: build
 
+  storybook:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "yarn"
+
+      - name: Install
+        env:
+          PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "true"
+        run: yarn --immutable
+
+      - name: Build
+        run: yarn build:storybook
+
+      - name: Store storybook
+        uses: actions/upload-artifact@v7
+        with:
+          name: storybook-static
+          retention-days: 1
+          if-no-files-found: error
+          path: storybook-static
+
+  # --- 2. Slow builds and tests, only once the checks pass ---
+
   # Compiles, packages and tests on the same runner, so each system needs only
-  # one. macOS runners are often in short supply.
+  # one. macOS runners are often in short supply, so a build that fails the checks
+  # doesn't ask for one.
   build-and-test-app:
+    needs: [checks, test]
     runs-on: ${{ matrix.os }}
     env:
       DISPLAY: :0
@@ -258,7 +237,7 @@ jobs:
           path: e2e-recordings
 
   e2e-web:
-    needs: compile-web
+    needs: [checks, test, compile-web]
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
@@ -295,6 +274,8 @@ jobs:
         with:
           name: video-web-linux-test-results
           path: playwright-report
+
+  # --- 3. Publishing ---
 
   preview-web:
     needs: [compile-web, storybook]
@@ -355,9 +336,10 @@ jobs:
           edit-mode: replace
 
   release-web-prod:
-    needs: [e2e-web, test, storybook]
+    needs: [e2e-web, storybook]
     runs-on: ubuntu-22.04
-    if: github.event_name != 'pull_request'
+    # Not for version tags: tagging an older commit would put the old website back
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
       deployments: write
@@ -378,7 +360,7 @@ jobs:
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
   release-app:
-    needs: [build-and-test-app, test]
+    needs: build-and-test-app
     runs-on: ubuntu-22.04
     if: github.event_name != 'pull_request'
     permissions:
