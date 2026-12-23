@@ -109,18 +109,16 @@ describe("<VersionTargetForm />", () => {
           filters: { includePrereleases: true },
         });
 
-        expect(prereleaseCheckbox).not.toBeVisible();
-
         rerender(
           <VersionTargetForm
             {...getProps({ filters: { includePrereleases: true } })}
           />
         );
 
-        fireEvent.click(screen.getByText("Filters"));
-        expect(
-          await screen.findByLabelText("Include pre-releases")
-        ).toBeChecked();
+        // The menu stays open, so more than one filter can be changed
+        expect(screen.getByText("Filters")).toHaveClass("ant-dropdown-open");
+        expect(screen.getByLabelText("Include pre-releases")).toBeVisible();
+        expect(screen.getByLabelText("Include pre-releases")).toBeChecked();
       });
     });
   });

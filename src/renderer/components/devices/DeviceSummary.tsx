@@ -10,7 +10,7 @@ const DeviceDetails: React.FC<{ device?: Device; loading?: boolean }> = ({
   device,
   loading,
 }) => (
-  <Space direction="vertical" size="large" style={{ width: "100%" }}>
+  <Space orientation="vertical" size="large" style={{ width: "100%" }}>
     <Centered>
       <UsbOutlined
         style={{

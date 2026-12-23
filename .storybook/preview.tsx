@@ -1,9 +1,9 @@
 import React from "react";
-import "antd/dist/antd.variable.min.css";
+import "antd/dist/reset.css";
 import "../src/renderer/index.css";
-import { ConfigProvider } from "antd";
 import { I18nextProvider } from "react-i18next";
 import type { Preview } from "@storybook/react-webpack5";
+import AntProvider from "../src/renderer/AntProvider";
 import i18n from "../src/test-utils/i18n";
 
 const preview: Preview = {
@@ -20,9 +20,9 @@ const preview: Preview = {
   decorators: [
     (Story) => (
       <I18nextProvider i18n={i18n}>
-        <ConfigProvider>
+        <AntProvider>
           <Story />
-        </ConfigProvider>
+        </AntProvider>
       </I18nextProvider>
     ),
   ],

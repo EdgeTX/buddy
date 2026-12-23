@@ -1,6 +1,7 @@
 import { UsbOutlined, WarningOutlined } from "@ant-design/icons";
-import { Button, Tooltip } from "antd";
+import { Button } from "antd";
 import React from "react";
+import ButtonTooltip from "renderer/components/ButtonTooltip";
 import { useTranslation } from "react-i18next";
 import checks from "renderer/compatibility/checks";
 import environment from "shared/environment";
@@ -25,7 +26,7 @@ const FlashButton: React.FC<Props> = ({
   }
 
   return (
-    <Tooltip
+    <ButtonTooltip
       trigger={!flashingAvailable ? ["hover", "click"] : []}
       placement="top"
       title={tooltipTitle}
@@ -39,7 +40,7 @@ const FlashButton: React.FC<Props> = ({
       >
         {t(`Flash via USB`)}
       </Button>
-    </Tooltip>
+    </ButtonTooltip>
   );
 };
 

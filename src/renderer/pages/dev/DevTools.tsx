@@ -51,34 +51,40 @@ const DevTools: React.FC<{ route?: string }> = ({ route = "" }) => {
     <FullHeight>
       <Container>
         <Menu
-          style={{ maxWidth: isWide ? 300 : 150 }}
+          style={{ maxWidth: isWide ? 300 : 165 }}
           selectedKeys={[sub ?? "", page ?? ""]}
           openKeys={openedMenus}
           mode="inline"
           onClick={(item) => {
             navigate(`${item.keyPath.reverse().join("/")}`);
           }}
-        >
-          <Menu.SubMenu
-            onTitleClick={(e) => {
-              setOpenedMenus(
-                openedMenus.includes(e.key)
-                  ? openedMenus.filter((m) => m !== e.key)
-                  : openedMenus.concat([e.key])
-              );
-            }}
-            key="flash"
-            icon={<UsbOutlined />}
-            title={t(`Flashing`)}
-          >
-            <Menu.Item icon={<BranchesOutlined />} key="pr">
-              {t(`PR Builds`)}
-            </Menu.Item>
-            <Menu.Item icon={<UnlockOutlined />} key="unlock">
-              {t(`Unlocker`)}
-            </Menu.Item>
-          </Menu.SubMenu>
-        </Menu>
+          items={[
+            {
+              key: "flash",
+              icon: <UsbOutlined />,
+              label: t(`Flashing`),
+              onTitleClick: (e) => {
+                setOpenedMenus(
+                  openedMenus.includes(e.key)
+                    ? openedMenus.filter((m) => m !== e.key)
+                    : openedMenus.concat([e.key])
+                );
+              },
+              children: [
+                {
+                  key: "pr",
+                  icon: <BranchesOutlined />,
+                  label: t(`PR Builds`),
+                },
+                {
+                  key: "unlock",
+                  icon: <UnlockOutlined />,
+                  label: t(`Unlocker`),
+                },
+              ],
+            },
+          ]}
+        />
         <FullHeight className="dev-tools-page">
           <Routes>
             <Route path="flash/pr" element={<PrBuildsFlasher />} />

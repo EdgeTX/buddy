@@ -233,7 +233,7 @@ const AssetsTab: React.FC<{ directoryId: string }> = ({ directoryId }) => {
                   !sdcardAssetInfoQuery.error &&
                   (!sdcardInfo?.pack.version || !sdcardInfo.pack.target) && (
                     <Alert
-                      message="Warning"
+                      title="Warning"
                       description="Could not detect current version, select your radio and EdgeTX version and apply changes to setup your SD Card"
                       type="warning"
                       showIcon
@@ -270,7 +270,7 @@ const AssetsTab: React.FC<{ directoryId: string }> = ({ directoryId }) => {
               </div>
             </Centered>
           </FullHeight>
-          <Divider type="vertical" className="divider" />
+          <Divider orientation="vertical" className="divider" />
           <FullHeightCentered style={{ alignItems: "center" }}>
             <FullHeight
               style={{
@@ -289,7 +289,7 @@ const AssetsTab: React.FC<{ directoryId: string }> = ({ directoryId }) => {
                   maxHeight: "500px",
                   overflowY: "auto",
                 }}
-                bodyStyle={{ height: "100%", padding: 0 }}
+                styles={{ body: { height: "100%", padding: 0 } }}
               >
                 {selectedPack && !sdcardSoundsQuery.error ? (
                   <List
@@ -340,9 +340,11 @@ const AssetsTab: React.FC<{ directoryId: string }> = ({ directoryId }) => {
                     <Empty
                       style={{ margin: "8px" }}
                       className="ant-empty-normal"
-                      imageStyle={{
-                        height: "unset",
-                        fontSize: "32px",
+                      styles={{
+                        image: {
+                          height: "unset",
+                          fontSize: "32px",
+                        },
                       }}
                       image={<ExclamationCircleOutlined />}
                       description={

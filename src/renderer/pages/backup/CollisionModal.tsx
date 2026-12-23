@@ -103,7 +103,7 @@ const CollisionModal: React.FC<CollisionModalProps> = ({
           <span>{t(`Model name conflicts detected`)}</span>
         </Space>
       }
-      visible={visible}
+      open={visible}
       onCancel={onCancel}
       width={700}
       footer={[
@@ -158,7 +158,11 @@ const CollisionModal: React.FC<CollisionModalProps> = ({
               ]}
             >
               <List.Item.Meta
-                avatar={<SettingOutlined style={{ color: "#1890ff" }} />}
+                avatar={
+                  <SettingOutlined
+                    style={{ color: "var(--ant-color-primary)" }}
+                  />
+                }
                 title={
                   <Typography.Text strong>
                     {collision.displayName}
@@ -242,7 +246,7 @@ const CollisionModal: React.FC<CollisionModalProps> = ({
             >
               <List.Item.Meta
                 title={
-                  <Space direction="vertical" style={{ width: "100%" }}>
+                  <Space orientation="vertical" style={{ width: "100%" }}>
                     <Typography.Text strong>
                       {collision.displayName}
                     </Typography.Text>

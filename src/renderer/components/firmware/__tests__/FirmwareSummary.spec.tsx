@@ -225,13 +225,12 @@ describe("<FirmwareSummary />", () => {
           <div
       -       class="sc-aXZVg cZVjIL"
       -       style="margin-bottom: 32px;"
-      +     class="ant-space ant-space-vertical"
+      +     class="ant-space ant-space-vertical ant-space-gap-row-large ant-space-gap-col-large css-var-root"
       +     style="width: 100%;"
           >
             <div
-      -         class="ant-skeleton ant-skeleton-element ant-skeleton-active"
+      -         class="ant-skeleton ant-skeleton-element ant-skeleton-active css-var-root"
       +       class="ant-space-item"
-      +       style="margin-bottom: 24px;"
             >
       -         <span
       -           class="ant-skeleton-avatar ant-skeleton-avatar-lg ant-skeleton-avatar-square"
@@ -247,23 +246,23 @@ describe("<FirmwareSummary />", () => {
               </div>
             </div>
             <div
-      -       class="ant-skeleton ant-skeleton-active"
+      -       class="ant-skeleton ant-skeleton-active css-var-root"
       +       class="ant-space-item"
             >
               <div
-      -         class="ant-skeleton-content"
+      -         class="ant-skeleton-section"
       +         class="sc-aXZVg cZVjIL"
               >
       -         <ul
       -           class="ant-skeleton-paragraph"
       +         <h5
-      +           class="ant-typography"
+      +           class="ant-typography css-var-root"
       +           style="text-align: center;"
       +         >
       +           EdgeTX "Dauntless" 2.5.0
       +         </h5>
       +         <span
-      +           class="ant-typography ant-typography-secondary"
+      +           class="ant-typography ant-typography-secondary css-var-root"
       +           style="text-align: center;"
                 >
       -           <li />

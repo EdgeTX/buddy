@@ -115,7 +115,7 @@ const FirmwareStep: StepComponent = ({ onNext }) => {
         <Container style={{ justifyContent: "space-around" }}>
           <Tabs
             activeKey={activeTab}
-            destroyInactiveTabPane
+            destroyOnHidden
             onChange={(key) => {
               updateParams({
                 source: key,
@@ -124,96 +124,90 @@ const FirmwareStep: StepComponent = ({ onNext }) => {
               });
               setActiveTab(key);
             }}
-          >
-            <Tabs.TabPane
-              tab={
-                <span>
-                  <RocketOutlined />
-                  CloudBuild
-                </span>
-              }
-              key="cloudbuild"
-              style={{ overflowY: "auto" }}
-            >
-              <CloudFirmwareReleasesPicker
-                filters={filters}
-                version={version}
-                target={target}
-                selectedFlags={selectedFlags}
-                onChanged={(params) => {
-                  if (activeTab === "cloudbuild") {
-                    updateParams({
-                      source: "cloudbuild",
-                      version: params.version,
-                      target: params.target,
-                      selectedFlags: encodeFlags(params.selectedFlags),
-                      filters: encodeFilters(params.filters),
-                    });
-                  }
-                }}
-              />
-            </Tabs.TabPane>
-            ,
-            <Tabs.TabPane
-              tab={
-                <span>
-                  <UploadOutlined />
-                  {t(`Local file`)}
-                </span>
-              }
-              key="file"
-            >
-              <div style={{ marginTop: "16px" }}>
-                {!target && !isMobile ? (
+            items={[
+              {
+                key: "cloudbuild",
+                icon: <RocketOutlined />,
+                label: "CloudBuild",
+                style: { overflowY: "auto" },
+                children: (
+                  <CloudFirmwareReleasesPicker
+                    filters={filters}
+                    version={version}
+                    target={target}
+                    selectedFlags={selectedFlags}
+                    onChanged={(params) => {
+                      if (activeTab === "cloudbuild") {
+                        updateParams({
+                          source: "cloudbuild",
+                          version: params.version,
+                          target: params.target,
+                          selectedFlags: encodeFlags(params.selectedFlags),
+                          filters: encodeFilters(params.filters),
+                        });
+                      }
+                    }}
+                  />
+                ),
+              },
+              {
+                key: "file",
+                icon: <UploadOutlined />,
+                label: t(`Local file`),
+                children: (
+                  <div style={{ marginTop: "16px" }}>
+                    {!target && !isMobile ? (
+                      <>
+                        <div>
+                          <Typography.Text type="secondary">
+                            •{" "}
+                            {t(`Local firmware file should be a binary (.bin)`)}
+                          </Typography.Text>
+                        </div>
+                        <div>
+                          <Typography.Text type="secondary">
+                            •{" "}
+                            {t(
+                              `These can be built locally or downloaded from the EdgeTX releases`
+                            )}
+                          </Typography.Text>
+                        </div>
+                      </>
+                    ) : (
+                      isMobile && firmwareUploadArea
+                    )}
+                  </div>
+                ),
+              },
+              {
+                key: "releases",
+                icon: <RocketOutlined />,
+                label: "GitHub",
+                children: (
                   <>
-                    <div>
-                      <Typography.Text type="secondary">
-                        • {t(`Local firmware file should be a binary (.bin)`)}
-                      </Typography.Text>
-                    </div>
-                    <div>
-                      <Typography.Text type="secondary">
-                        •{" "}
-                        {t(
-                          `These can be built locally or downloaded from the EdgeTX releases`
-                        )}
-                      </Typography.Text>
-                    </div>
+                    {" "}
+                    <FirmwareReleasesPicker
+                      version={version}
+                      target={target}
+                      filters={filters}
+                      onChanged={(params) => {
+                        if (activeTab === "releases") {
+                          updateParams({
+                            ...params,
+                            source: activeTab,
+                            filters: encodeFilters(params.filters),
+                          });
+                        }
+                      }}
+                    />
+                    <Divider />
+                    <CopyUrlButton target={target} version={version} />
                   </>
-                ) : (
-                  isMobile && firmwareUploadArea
-                )}
-              </div>
-            </Tabs.TabPane>
-            ,
-            <Tabs.TabPane
-              tab={
-                <span>
-                  <RocketOutlined />
-                  GitHub
-                </span>
-              }
-              key="releases"
-            >
-              <FirmwareReleasesPicker
-                version={version}
-                target={target}
-                filters={filters}
-                onChanged={(params) => {
-                  if (activeTab === "releases") {
-                    updateParams({
-                      ...params,
-                      source: activeTab,
-                      filters: encodeFilters(params.filters),
-                    });
-                  }
-                }}
-              />
-              <Divider />
-              <CopyUrlButton target={target} version={version} />
-            </Tabs.TabPane>
-          </Tabs>
-          <Divider className="divider" type="vertical" />
+                ),
+              },
+            ]}
+          />
+          <Divider className="divider" orientation="vertical" />
 
           {(activeTab === "releases" || activeTab === "cloudbuild") && (
             <DescriptionContainer>

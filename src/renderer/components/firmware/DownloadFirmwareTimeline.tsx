@@ -185,72 +185,65 @@ export const DownloadFirmwareTimeline: React.FC<Props> = ({ state }) => {
   const minStepHeight = !lastStepCompleted ? 80 : 60;
   return (
     <Steps
-      direction="vertical"
+      orientation="vertical"
+      variant="outlined"
       current={stageConfigs.findIndex((stage) => !state[stage.stage].started)}
       style={{
         height: "100%",
         transition: "max-height 0.25s ease-out",
         maxHeight: lastStepCompleted ? "275px" : "600px",
       }}
-    >
-      {
-        // Annoying that we can't make this it's own component. Something to do with
-        // Internals of how ant makes these steps
-        stageConfigs.map((config) => {
-          const stageStatus = state[config.stage];
-          const error = isError(stageStatus);
-          const active = stageStatus.started && !stageStatus.completed;
-          return (
-            <Steps.Step
-              style={{
-                ...stepBaseStyle,
-                paddingBottom: 16,
-                maxHeight: active ? 200 : minStepHeight,
-              }}
-              key={config.stage}
-              icon={stageIcon(config, stageStatus)}
-              title={stageTitle(config, stageStatus)}
-              status={status(stageStatus)}
-              description={
-                !lastStepCompleted ? (
-                  <div
-                    style={
-                      // Ensure that the progress bar inside the content
-                      // doesn't show if step is not active
-                      {
-                        transition: "max-height 0.25s ease-out",
-                        maxHeight: !active ? "35px" : "600px",
-                        overflow: "hidden",
-                      }
-                    }
-                  >
-                    <Typography.Text type={descriptionTextColor(stageStatus)}>
-                      {stageDescription(config, stageStatus)}
-                    </Typography.Text>
-                    {!error && stageStatus.status && (
-                      <FlashBuildStatus status={stageStatus.status} />
-                    )}
-                    {error && (
-                      <Alert
-                        style={{ marginTop: 16, marginRight: 16 }}
-                        message={t(`Error`)}
-                        description={stageStatus.error ?? "Build failed"}
-                        type="error"
-                        action={
-                          <Button disabled size="small" danger>
-                            {t(`Details`)}
-                          </Button>
-                        }
-                      />
-                    )}
-                  </div>
-                ) : null
+      items={stageConfigs.map((config) => {
+        const stageStatus = state[config.stage];
+        const error = isError(stageStatus);
+        const active = stageStatus.started && !stageStatus.completed;
+        return {
+          style: {
+            ...stepBaseStyle,
+            paddingBottom: 16,
+            minHeight: minStepHeight,
+            maxHeight: active ? 200 : minStepHeight,
+          },
+          key: config.stage,
+          icon: stageIcon(config, stageStatus),
+          title: stageTitle(config, stageStatus),
+          status: status(stageStatus),
+          content: !lastStepCompleted ? (
+            <div
+              style={
+                // Ensure that the progress bar inside the content
+                // doesn't show if step is not active
+                {
+                  transition: "max-height 0.25s ease-out",
+                  maxHeight: !active ? "35px" : "600px",
+                  overflow: "hidden",
+                }
               }
-            />
-          );
-        })
-      }
-    </Steps>
+            >
+              <Typography.Text type={descriptionTextColor(stageStatus)}>
+                {stageDescription(config, stageStatus)}
+              </Typography.Text>
+              {!error && stageStatus.status && (
+                <FlashBuildStatus status={stageStatus.status} />
+              )}
+              {error && (
+                <Alert
+                  style={{ marginTop: 16, marginRight: 16 }}
+                  title={t(`Error`)}
+                  description={stageStatus.error ?? "Build failed"}
+                  type="error"
+                  action={
+                    <Button disabled size="small" danger>
+                      {t(`Details`)}
+                    </Button>
+                  }
+                />
+              )}
+            </div>
+          ) : null,
+        };
+      })}
+    />
   );
 };
 

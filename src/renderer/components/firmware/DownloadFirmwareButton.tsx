@@ -5,7 +5,7 @@ import { Button, message } from "antd";
 import React, { useState } from "react";
 import { decodePrVersion, isPrVersion } from "shared/tools";
 import * as base64ArrayBuffer from "base64-arraybuffer";
-import { ButtonSize, ButtonType } from "antd/lib/button";
+import type { ButtonProps } from "antd";
 import { useTranslation } from "react-i18next";
 import { isUF2Payload } from "shared/uf2";
 import saveFirmwareFile from "renderer/components/firmware/saveFirmwareFile";
@@ -14,8 +14,8 @@ type Props = {
   target?: string;
   version?: string;
   children: string;
-  type?: ButtonType;
-  size?: ButtonSize;
+  type?: ButtonProps["type"];
+  size?: ButtonProps["size"];
 };
 
 const DownloadFirmwareButton: React.FC<Props> = ({

@@ -62,9 +62,11 @@ const OverviewStep: StepComponent = ({ onRestart, onPrevious }) => {
     <FullHeight>
       <Centered style={{ height: isMobile ? undefined : "100%" }}>
         <Card
-          bodyStyle={{
-            padding: isMobile ? "8px" : undefined,
-            height: "100%",
+          styles={{
+            body: {
+              padding: isMobile ? "8px" : undefined,
+              height: "100%",
+            },
           }}
           style={{
             margin: "16px",
@@ -90,7 +92,7 @@ const OverviewStep: StepComponent = ({ onRestart, onPrevious }) => {
                   <Typography.Title level={3} style={{ textAlign: "center" }}>
                     {t(`Firmware`)}
                   </Typography.Title>
-                  <Space size="large" direction="vertical">
+                  <Space size="large" orientation="vertical">
                     <div>
                       <FirmwareSummary target={target} version={version} />
                     </div>
@@ -122,7 +124,7 @@ const OverviewStep: StepComponent = ({ onRestart, onPrevious }) => {
                     fontSize: "24px",
                     marginTop: isMobile ? "32px" : "64px",
                     marginBottom: isMobile ? "32px" : undefined,
-                    color: "var(--ant-primary-4)",
+                    color: "var(--ant-color-primary-border-hover)",
                     transform: isMobile ? "rotate(90deg)" : undefined,
                   }}
                 />

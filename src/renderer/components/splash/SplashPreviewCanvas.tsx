@@ -47,7 +47,7 @@ const SplashPreviewCanvas: React.FC<Props> = ({ image, zoom = 3 }) => {
         width: image.width * zoom,
         height: image.height * zoom,
         imageRendering: "pixelated",
-        border: "1px solid var(--ant-border-color-base)",
+        border: "1px solid var(--ant-color-border)",
       }}
     />
   );

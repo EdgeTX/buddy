@@ -2,7 +2,6 @@ import { FolderOpenTwoTone, CheckCircleOutlined } from "@ant-design/icons";
 import {
   Button,
   Divider,
-  Tooltip,
   Progress,
   Modal,
   Typography,
@@ -10,6 +9,7 @@ import {
   Switch,
 } from "antd";
 import React, { useState } from "react";
+import ButtonTooltip from "renderer/components/ButtonTooltip";
 import { useMutation, useQuery, useLazyQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import useQueryParams from "renderer/hooks/useQueryParams";
@@ -494,7 +494,7 @@ const BackupRestoreFlow: React.FC = () => {
                 </Typography.Text>
               </div>
             </div>
-            <Tooltip
+            <ButtonTooltip
               trigger={notAvailable ? ["hover", "click"] : []}
               placement="left"
               title={t(`This feature is not supported by your browser`)}
@@ -518,7 +518,7 @@ const BackupRestoreFlow: React.FC = () => {
               >
                 {t(`Select SD Card`)}
               </Button>
-            </Tooltip>
+            </ButtonTooltip>
           </>
         ) : (
           <>
@@ -658,7 +658,7 @@ const BackupRestoreFlow: React.FC = () => {
 
       <Modal
         title={`${t(`Model preview`)} - ${previewModel?.name ?? ""}`}
-        visible={!!previewModel}
+        open={!!previewModel}
         onCancel={() => setPreviewModel(null)}
         footer={[
           <Button key="close" onClick={() => setPreviewModel(null)}>

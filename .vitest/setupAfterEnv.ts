@@ -3,6 +3,7 @@ import "jest-styled-components";
 import dotenv from "dotenv";
 import { vi } from "vitest";
 import nock from "nock";
+import { defaultConfig } from "antd/lib/theme/internal";
 import isCI from "is-ci";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +19,14 @@ import { Blob } from "node:buffer";
 global.Blob = Blob as unknown as typeof globalThis.Blob;
 
 dotenv.config();
+
+// Leaves out the class name antd makes from its version and theme, which would
+// change the snapshots with every antd update
+defaultConfig.hashed = false;
+
+// Tests don't look at antd's styles, and with them jsdom takes many times
+// longer to find elements
+defaultConfig.zeroRuntime = true;
 
 vi.mock("shared/dfu", () => ({
   WebDFU: () => {},
@@ -53,6 +62,17 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: vi.fn(),
   })),
 });
+
+// Not in jsdom, and antd needs it
+global.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
+// jsdom logs an error when asked for the style of a pseudo element
+const { getComputedStyle } = window;
+window.getComputedStyle = (element) => getComputedStyle(element);
 
 vi.mock("copy-text-to-clipboard");
 

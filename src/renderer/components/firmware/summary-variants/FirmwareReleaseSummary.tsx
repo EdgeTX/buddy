@@ -8,7 +8,7 @@ const FirmwareReleaseSummary: React.FC<{
   targetName: string;
   hideIcon?: boolean;
 }> = ({ releaseName, targetName, hideIcon }) => (
-  <Space direction="vertical" size="large" style={{ width: "100%" }}>
+  <Space orientation="vertical" size="large" style={{ width: "100%" }}>
     {!hideIcon && (
       <Centered>
         <img

@@ -1,5 +1,5 @@
 import { ConfigProvider } from "antd";
-import { Locale } from "antd/lib/locale-provider";
+import type { Locale } from "antd/es/locale";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchAntLocale } from "./i18n/ant";

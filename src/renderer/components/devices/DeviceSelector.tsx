@@ -126,7 +126,7 @@ const DeviceSelector: React.FC<Props> = ({
           height: isMobile ? "300px" : "100%",
           overflowY: "auto",
         }}
-        bodyStyle={{ height: "100%", padding: 8 }}
+        styles={{ body: { height: "100%", padding: 8 } }}
       >
         {loading || devicesAvailable ? (
           <DeviceList
@@ -141,8 +141,10 @@ const DeviceSelector: React.FC<Props> = ({
         ) : (
           <Centered style={{ height: "100%" }}>
             <Empty
-              imageStyle={{
-                marginBottom: 0,
+              styles={{
+                image: {
+                  marginBottom: 0,
+                },
               }}
               image={
                 <UsbOutlined

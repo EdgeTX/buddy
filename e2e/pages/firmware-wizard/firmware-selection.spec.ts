@@ -42,7 +42,7 @@ test("Radio model can be searched", async ({ page }) => {
 
   await Promise.all(
     options.map(async (option) => {
-      await expect(option).toHaveAttribute("aria-label", /Jumper/);
+      await expect(option).toHaveText(/Jumper/);
     })
   );
 });

@@ -1,4 +1,4 @@
-import { Checkbox, Dropdown, Menu, Select } from "antd";
+import { Checkbox, Dropdown, Select } from "antd";
 import {
   CodeOutlined,
   SettingOutlined,
@@ -20,48 +20,47 @@ const SettingsMenu: React.FC = () => {
     <Dropdown
       placement="bottomRight"
       trigger={["click"]}
-      visible={open}
-      onVisibleChange={setOpen}
+      open={open}
+      onOpenChange={(nextOpen, { source }) => {
+        // Stay open when a setting is clicked
+        if (source === "trigger") {
+          setOpen(nextOpen);
+        }
+      }}
       arrow
-      overlay={
-        <Menu onClick={() => {}}>
-          {(
-            [
-              {
-                key: "expertMode",
-                icon: <CodeOutlined />,
-                text: t(`Expert mode`),
-              },
-            ] as const
-          ).map((option) => (
-            <Menu.Item key={option.key} icon={option.icon}>
+      menu={{
+        items: [
+          {
+            key: "expertMode",
+            icon: <CodeOutlined />,
+            label: (
               <Checkbox
-                checked={settings[option.key]}
-                onChange={(e) =>
-                  setSettings({ [option.key]: e.target.checked })
-                }
+                checked={settings.expertMode}
+                onChange={(e) => setSettings({ expertMode: e.target.checked })}
               >
-                {option.text}
+                {t(`Expert mode`)}
               </Checkbox>
-            </Menu.Item>
-          ))}
-          <Menu.Item key="language" icon={<TranslationOutlined />}>
-            <Select
-              style={{ width: "100%" }}
-              value={i18n.language}
-              onChange={(newLanguage) => {
-                void i18n.changeLanguage(newLanguage);
-              }}
-            >
-              {availableLanguages.map(({ id, name }) => (
-                <Select.Option key={id} value={id}>
-                  {name}
-                </Select.Option>
-              ))}
-            </Select>
-          </Menu.Item>
-        </Menu>
-      }
+            ),
+          },
+          {
+            key: "language",
+            icon: <TranslationOutlined />,
+            label: (
+              <Select
+                style={{ width: "100%" }}
+                value={i18n.language}
+                onChange={(newLanguage) => {
+                  void i18n.changeLanguage(newLanguage);
+                }}
+                options={availableLanguages.map(({ id, name }) => ({
+                  value: id,
+                  label: name,
+                }))}
+              />
+            ),
+          },
+        ],
+      }}
     >
       <SettingOutlined
         style={{ fontSize: "16px", color: "white" }}

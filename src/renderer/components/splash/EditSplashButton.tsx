@@ -190,7 +190,7 @@ const EditSplashButton: React.FC<Props> = ({
             </Button>
           }
           closable={false}
-          visible
+          open
           onCancel={closeBuildModal}
         >
           <DownloadFirmwareTimeline state={buildState} />

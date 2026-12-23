@@ -54,13 +54,12 @@ describe("CopyUrlButton", () => {
     fireEvent.click(screen.getByText("Copy URL"));
 
     const tooltip = screen.getByRole("tooltip");
-    const tooltipContainer =
-      // eslint-disable-next-line testing-library/no-node-access
-      tooltip.parentElement?.parentElement;
+    // eslint-disable-next-line testing-library/no-node-access
+    const tooltipContainer = tooltip.closest(".ant-tooltip");
 
     // Visible after click
     expect(tooltip).toHaveTextContent("Copied to clipboard");
-    expect(tooltipContainer).toHaveClass("ant-tooltip");
+    expect(tooltipContainer).toBeInTheDocument();
     expect(tooltipContainer).not.toHaveClass("ant-tooltip-hidden");
 
     vitest.advanceTimersByTime(1999);

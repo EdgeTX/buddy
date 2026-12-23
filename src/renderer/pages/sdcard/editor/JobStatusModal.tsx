@@ -33,19 +33,19 @@ const JobStatusModal: React.FC<Props> = ({
   stepDetails,
 }) => (
   <Modal
-    maskClosable={false}
+    mask={{ closable: false }}
     closable={false}
     title={
       <Space>
-        <LoadingOutlined style={{ color: "var(--ant-primary-color)" }} />
+        <LoadingOutlined style={{ color: "var(--ant-color-primary)" }} />
         <Typography.Text>{stepContents[activeStep].title}</Typography.Text>
       </Space>
     }
-    visible
+    open
     okButtonProps={{ style: { display: "none" } }}
     onCancel={onCancel}
   >
-    <Space direction="vertical" style={{ width: "100%" }}>
+    <Space orientation="vertical" style={{ width: "100%" }}>
       <Typography.Text>{stepContents[activeStep].text}</Typography.Text>
       <Progress
         key={activeStep}
@@ -55,11 +55,10 @@ const JobStatusModal: React.FC<Props> = ({
         status={stepError ? "exception" : "active"}
       />
       {stepDetails && (
-        <Collapse ghost>
-          <Collapse.Panel header="Details" key="1">
-            {stepDetails}
-          </Collapse.Panel>
-        </Collapse>
+        <Collapse
+          ghost
+          items={[{ key: "1", label: "Details", children: stepDetails }]}
+        />
       )}
     </Space>
   </Modal>

@@ -80,13 +80,13 @@ const SdcardEditor: React.FC = () => {
       activeKey={tab}
       size="large"
       type="card"
-      tabPosition={isWide ? "left" : "top"}
+      tabPlacement={isWide ? "start" : "top"}
       onTabClick={(newTab) => {
         if (newTab !== tab) {
           navigate(`/sdcard/${directoryId}/${newTab}`);
         }
       }}
-      destroyInactiveTabPane
+      destroyOnHidden
       tabBarStyle={
         isWide
           ? {
@@ -94,30 +94,32 @@ const SdcardEditor: React.FC = () => {
             }
           : undefined
       }
-    >
-      <Tabs.TabPane
-        tab={
-          <span style={{ width: "60px" }}>
-            {baseAssetsUnknown && (
-              <ExclamationCircleOutlined
-                style={{ color: "var(--ant-error-color)" }}
-              />
-            )}
-            Assets
-          </span>
-        }
-        key="assets"
-      >
-        <AssetsTab directoryId={directoryId} />
-      </Tabs.TabPane>
-      <Tabs.TabPane
-        tab="Themes"
-        key="themes"
-        disabled={baseAssetsUnknown || true}
-      >
-        <div>Theme tabs</div>
-      </Tabs.TabPane>
-    </Tabs>
+      items={[
+        {
+          key: "assets",
+          label: (
+            <span style={{ width: "60px" }}>
+              {baseAssetsUnknown && (
+                <ExclamationCircleOutlined
+                  style={{
+                    color: "var(--ant-color-error)",
+                    marginRight: "12px",
+                  }}
+                />
+              )}
+              Assets
+            </span>
+          ),
+          children: <AssetsTab directoryId={directoryId} />,
+        },
+        {
+          key: "themes",
+          label: "Themes",
+          disabled: baseAssetsUnknown || true,
+          children: <div>Theme tabs</div>,
+        },
+      ]}
+    />
   );
 };
 

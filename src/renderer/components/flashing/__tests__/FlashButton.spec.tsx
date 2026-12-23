@@ -10,7 +10,7 @@ import environment from "shared/environment";
 checks.hasUsbApi = false;
 
 describe("<FlashButton />", () => {
-  it("should render a tooltip when clicked if flashing is not supported", () => {
+  it("should render a tooltip when clicked if flashing is not supported", async () => {
     environment.isElectron = false;
     // @ts-expect-error we want to set this to null so that
     // the component thinks we are not in a supporting environment
@@ -21,7 +21,7 @@ describe("<FlashButton />", () => {
 
     fireEvent.click(screen.getByText("Flash via USB"));
 
-    expect(screen.getByRole("tooltip")).toBeInTheDocument();
+    expect(await screen.findByRole("tooltip")).toBeInTheDocument();
   });
 
   it("should pass back click when clicked", () => {

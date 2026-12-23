@@ -4,17 +4,9 @@ import {
   EyeOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import {
-  Upload,
-  Button,
-  Card,
-  List,
-  Checkbox,
-  Modal,
-  Typography,
-  Tooltip,
-} from "antd";
+import { Upload, Button, Card, List, Checkbox, Modal, Typography } from "antd";
 import React, { useState, useEffect } from "react";
+import ButtonTooltip from "renderer/components/ButtonTooltip";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import {
@@ -466,11 +458,13 @@ const BackupUploadArea: React.FC<Props> = ({
     <div style={{ width: "100%", height: "100%" }}>
       <Card
         style={{ height: "100%", width: "100%" }}
-        bodyStyle={{
-          height: "100%",
-          width: "100%",
-          display: "flex",
-          flexDirection: "column",
+        styles={{
+          body: {
+            height: "100%",
+            width: "100%",
+            display: "flex",
+            flexDirection: "column",
+          },
         }}
       >
         <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
@@ -752,7 +746,7 @@ const BackupUploadArea: React.FC<Props> = ({
             </Button>
 
             {onRestoreModels && (
-              <Tooltip
+              <ButtonTooltip
                 title={
                   !directorySelected
                     ? t(`Select an SD Card to enable restore`)
@@ -778,7 +772,7 @@ const BackupUploadArea: React.FC<Props> = ({
                 >
                   {t(`Restore models`)} ({selectedModels.length})
                 </Button>
-              </Tooltip>
+              </ButtonTooltip>
             )}
           </div>
         </div>

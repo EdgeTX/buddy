@@ -102,8 +102,7 @@ const PrTargetForm: React.FC<Props> = ({
         required
       >
         <Select
-          showSearch
-          optionFilterProp="children"
+          showSearch={{ optionFilterProp: "children" }}
           value={pullRequests.selectedId}
           allowClear={false}
           placeholder={
@@ -138,8 +137,7 @@ const PrTargetForm: React.FC<Props> = ({
         required
       >
         <Select
-          showSearch
-          optionFilterProp="children"
+          showSearch={{ optionFilterProp: "children" }}
           value={commits.selectedId}
           allowClear={false}
           placeholder={
@@ -177,8 +175,7 @@ const PrTargetForm: React.FC<Props> = ({
         validateStatus={targets.error ? "error" : undefined}
       >
         <Select
-          showSearch
-          optionFilterProp="children"
+          showSearch={{ optionFilterProp: "children" }}
           value={targets.selectedId}
           allowClear={false}
           loading={targets.loading}

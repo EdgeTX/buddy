@@ -83,7 +83,7 @@ const FirmwareUploadArea: React.FC<Props> = ({
     <FullHeight style={{ justifyContent: "center" }}>
       <Card
         style={{ height: "100%", width: "100%" }}
-        bodyStyle={{ height: "100%", width: "100%" }}
+        styles={{ body: { height: "100%", width: "100%" } }}
       >
         <Centered style={{ height: "100%" }}>
           <FirmwareFileSummary
