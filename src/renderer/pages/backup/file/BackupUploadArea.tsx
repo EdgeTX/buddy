@@ -82,135 +82,62 @@ const BackupUploadArea: React.FC<Props> = ({
 
   const loadingState = encoding || loading;
 
+  // Load the backup that is already open, such as when coming back to this page.
+  // Files picked here are added to the list as they're picked, so once there are
+  // models in it, a backup handed back by the backend is one of those.
+  const listIsEmpty = items.length === 0;
   useEffect(() => {
-    if (uploadedFile) {
-      // Avoid processing the same file twice
-      const fileKey = `${uploadedFile.name}-${uploadedFile.base64Data.substring(
-        0,
-        100
-      )}`;
-      if (fileKey === lastProcessedFile) {
-        return;
-      }
-
-      const processFile = async (): Promise<void> => {
-        try {
-          if (!uploadedFile.base64Data) {
-            setEncoding(false);
-            return;
-          }
-
-          const isZipOrEtx =
-            uploadedFile.name.endsWith(".zip") ||
-            uploadedFile.name.endsWith(".etx");
-
-          if (isZipOrEtx) {
-            // Process zip/etx file - extract models and add them individually
-            const extractedItems = await extractYamlFromZip(
-              uploadedFile.base64Data
-            );
-
-            // Create an array with fileName (object key), displayName (header.name), and content
-            const modelList: ModelItem[] = Object.entries(extractedItems).map(
-              ([fileName, data]: [string, Record<string, unknown>]) => ({
-                id: `individual-${fileName}-${Date.now()}-${Math.random()}`,
-                fileName,
-                displayName: resolveDisplayName(data, fileName),
-                content: data,
-                source: "individual",
-              })
-            );
-
-            // Check for collisions with existing models and add new models
-            const newModelIds: string[] = [];
-            setItems((prevItems) => {
-              const existingFileNames = new Set(
-                prevItems.map((item) => item.fileName)
-              );
-              const newModels: ModelItem[] = [];
-              const collisions: string[] = [];
-
-              modelList.forEach((model) => {
-                if (existingFileNames.has(model.fileName)) {
-                  collisions.push(model.displayName);
-                } else {
-                  newModels.push(model);
-                  newModelIds.push(model.id);
-                }
-              });
-
-              // Show collision warning if any
-              if (collisions.length > 0) {
-                Modal.warning({
-                  title: t("Model already exists in the list"),
-                  content: `${t(
-                    "The following models were skipped because they already exist"
-                  )}: ${collisions.join(", ")}`,
-                });
-              }
-
-              return [...prevItems, ...newModels];
-            });
-
-            // Add new model IDs to selection
-            setSelectedModels((prevSelected) => [
-              ...prevSelected,
-              ...newModelIds,
-            ]);
-          } else if (
-            uploadedFile.name.endsWith(".yml") ||
-            uploadedFile.name.endsWith(".yaml")
-          ) {
-            // Process individual YAML file
-
-            const parsed: ParsedYamlFile = parseYamlFile(
-              uploadedFile.base64Data,
-              uploadedFile.name
-            );
-
-            const newItem: ModelItem = {
-              id: `individual-${uploadedFile.name}-${Date.now()}`,
-
-              fileName: parsed.fileName,
-
-              displayName: resolveDisplayName(parsed.content, parsed.fileName),
-
-              content: parsed.content,
-              source: "individual",
-            };
-
-            // Check for collision and add to existing items
-            setItems((prevItems) => {
-              const existingModel = prevItems.find(
-                (item) => item.fileName === parsed.fileName
-              );
-              if (existingModel) {
-                Modal.warning({
-                  title: t("Model already exists in the list"),
-                  content: `${existingModel.displayName}`,
-                });
-                return prevItems;
-              }
-              return [...prevItems, newItem];
-            });
-
-            setSelectedModels((prevSelected) => [...prevSelected, newItem.id]);
-          }
-
-          setLastProcessedFile(fileKey);
-        } catch (error) {
-          Modal.error({
-            title: t("Error"),
-            content: t("Error processing file"),
-          });
-        } finally {
-          setEncoding(false);
-        }
-      };
-
-      void processFile();
+    if (!uploadedFile?.base64Data || !listIsEmpty) {
+      return undefined;
     }
-  }, [uploadedFile, t, lastProcessedFile]);
+
+    // Avoid processing the same file twice
+    const fileKey = `${uploadedFile.name}-${uploadedFile.base64Data.substring(
+      0,
+      100
+    )}`;
+    if (fileKey === lastProcessedFile) {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    const loadBackup = async (): Promise<void> => {
+      try {
+        const models = Object.entries(
+          await extractYamlFromZip(uploadedFile.base64Data)
+        ).map(
+          ([fileName, data]): ModelItem => ({
+            id: `individual-${fileName}-${Date.now()}-${Math.random()}`,
+            fileName,
+            displayName: resolveDisplayName(data, fileName),
+            content: data,
+            source: "individual",
+          })
+        );
+
+        // Files may have been picked while this one was being read
+        if (cancelled) {
+          return;
+        }
+
+        setItems(models);
+        setSelectedModels(models.map(({ id }) => id));
+        setLastProcessedFile(fileKey);
+      } catch (error) {
+        Modal.error({
+          title: t("Error"),
+          content: t("Error processing file"),
+        });
+      }
+    };
+
+    void loadBackup();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [uploadedFile, listIsEmpty, t, lastProcessedFile]);
 
   // Reset state after restore completes
   useEffect(() => {
@@ -372,11 +299,6 @@ const BackupUploadArea: React.FC<Props> = ({
 
                     // Register the full .etx/.zip backup with the backend
                     // so radio.yml and .txt files are preserved for restore
-                    const etxFileKey = `${f.name}-${base64Data.substring(
-                      0,
-                      100
-                    )}`;
-                    setLastProcessedFile(etxFileKey);
                     onFileSelected({ name: f.name, base64Data });
                   } else if (
                     f.name.endsWith(".yml") ||
@@ -664,11 +586,6 @@ const BackupUploadArea: React.FC<Props> = ({
 
                           // Register the full .etx/.zip backup with the backend
                           // so radio.yml and .txt files are preserved for restore
-                          const etxFileKey = `${f.name}-${base64Data.substring(
-                            0,
-                            100
-                          )}`;
-                          setLastProcessedFile(etxFileKey);
                           onFileSelected({ name: f.name, base64Data });
                         } else if (
                           f.name.endsWith(".yml") ||
