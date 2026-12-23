@@ -7823,7 +7823,7 @@ __metadata:
     markdown-to-jsx: "npm:7.7.17"
     md5: "npm:^2.3.0"
     nanoevents: "npm:^9"
-    native-file-system-adapter: "npm:^2.0.4"
+    native-file-system-adapter: "npm:^3.0.1"
     nock: "npm:^14.0.17"
     node-gyp-build: "npm:^4.8.4"
     p-limit: "npm:^3.1.0"
@@ -8921,7 +8921,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fetch-blob@npm:^3.1.2, fetch-blob@npm:^3.1.4, fetch-blob@npm:^3.1.5":
+"fetch-blob@npm:^3.1.2, fetch-blob@npm:^3.1.4, fetch-blob@npm:^3.2.0":
   version: 3.2.0
   resolution: "fetch-blob@npm:3.2.0"
   dependencies:
@@ -12097,17 +12097,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"native-file-system-adapter@npm:^2.0.4":
-  version: 2.0.4
-  resolution: "native-file-system-adapter@npm:2.0.4"
+"native-file-system-adapter@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "native-file-system-adapter@npm:3.0.1"
   dependencies:
-    fetch-blob: "npm:^3.1.5"
-    node-domexception: "npm:^1.0.0"
-    web-streams-polyfill: "npm:^3.1.1"
+    fetch-blob: "npm:^3.2.0"
   dependenciesMeta:
-    web-streams-polyfill:
+    fetch-blob:
       optional: true
-  checksum: 10c0/3830f8a7d8e7ca3ed4d5ba4ea38a1d64739b57a4517c5d1189b39a1bd46fa4ef444943b1851118e177a66076239777bd478565a38b45bf48f92b528a4fb77276
+  checksum: 10c0/2a60cd7fa6b92a85b1fc9dbbda91135f66af424e240e36c7c3708b987330844fb689e29a92a8a472d7216f685423e863af8acfb4b9a7bd73c0f6093fff4bf2fd
   languageName: node
   linkType: hard
 
@@ -16328,7 +16326,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"web-streams-polyfill@npm:^3.0.3, web-streams-polyfill@npm:^3.1.1":
+"web-streams-polyfill@npm:^3.0.3":
   version: 3.2.0
   resolution: "web-streams-polyfill@npm:3.2.0"
   checksum: 10c0/0bb9b4f37c4fac161cfcc64abb102bb05cd7153c3a137d1d078dff2883d026f355803a2bf00366d860e6ab20a74506e714db80263844be035ddf4bf3e275145d
