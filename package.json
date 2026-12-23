@@ -178,7 +178,7 @@
     "buffer": "^6.0.3",
     "confusing-browser-globals": "^1.0.11",
     "directory-tree": "^3.9.0",
-    "dotenv": "^10.0.0",
+    "dotenv": "^18.0.10",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "electron-devtools-installer": "^4",
