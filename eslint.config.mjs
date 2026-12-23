@@ -108,6 +108,7 @@ export default defineConfig(
             "**/.storybook/*.{ts,tsx}",
             "**/__mocks__/**/*.{ts,tsx}",
             "**/vitest.*.{ts,mts}",
+            "vite/**",
           ],
         },
       ],
@@ -176,6 +177,11 @@ export default defineConfig(
       "react-hooks/exhaustive-deps": "error",
       "import/prefer-default-export": "error",
     },
+  },
+  {
+    // Vite gives plugins its build functions through `this`
+    files: ["vite/**/*.mts"],
+    rules: { "functional/no-this-expressions": "off" },
   },
   {
     files: ["src/renderer/**/*.spec.tsx"],

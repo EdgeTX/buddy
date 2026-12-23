@@ -12,8 +12,8 @@ const LazyImportPlugin: BackendModule = {
       return;
     }
     void import(`../../../locales/${language}/${namespace}.json`).then(
-      (obj: ResourceKey) => {
-        callback(null, obj);
+      ({ default: strings }: { default: ResourceKey }) => {
+        callback(null, strings);
       }
     );
   },

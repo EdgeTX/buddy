@@ -1,3 +1,4 @@
+import "shared/browserPolyfills";
 import "antd/dist/reset.css";
 import "./index.css";
 import React, { Suspense } from "react";

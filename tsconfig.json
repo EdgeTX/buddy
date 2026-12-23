@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.base",
-  "include": ["./src", "./.vitest", "./locales"],
+  "include": ["./src", "./.vitest", "./locales", "./vite", "./.storybook"],
   "exclude": ["**/node_modules", "build"],
   "ts-node": {
     "require": ["tsconfig-paths/register"]

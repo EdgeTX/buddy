@@ -5,7 +5,6 @@
 import { defineConfig } from "vite";
 import { configDefaults } from "vitest/config";
 import react from "@vitejs/plugin-react";
-import tsconfigPaths from "vite-tsconfig-paths";
 
 const sharedExclude = [
   "**/node_modules/**",
@@ -20,7 +19,8 @@ const sharedExclude = [
 const webWorker = ["src/webworker/**/*.spec.ts"];
 
 export default defineConfig({
-  plugins: [react(), tsconfigPaths({ projects: ["tsconfig.base.json"] })],
+  plugins: [react()],
+  resolve: { tsconfigPaths: true },
   test: {
     globals: true,
     environment: "jsdom",
