@@ -4,17 +4,24 @@ version: 2
 # arrive whenever an advisory is published, regardless of schedule. Each
 # kind is grouped, so one lockfile change replaces a pile of conflicting PRs.
 # Major npm updates outside the lockstep groups open one PR each, since they
-# usually need work (currently held back; see the temporary ignore below).
+# usually need work.
 #
-# The ignore list mirrors the "Hard constraints" in the maintenance project
-# README (EdgeTX org project #14). Drop an entry when the item that lifts
-# that constraint lands.
+# The ignore list is for updates that can't pass on their own, or that need
+# planning. The reasons are here and in the "Hard constraints" of the
+# maintenance project README (EdgeTX org project #14). Drop an entry when the
+# item that lifts that constraint lands.
 
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
+    # Each PR uses a macOS runner, and those are often scarce.
+    open-pull-requests-limit: 5
+    # Give new majors time to settle.
+    cooldown:
+      default-days: 3
+      semver-major-days: 30
     commit-message:
       prefix: chore
       include: scope
@@ -35,28 +42,29 @@ updates:
         patterns:
           - vitest
           - "@vitest/*"
+          # Version 8 needs Vitest 5.
+          - "@testing-library/jest-dom"
       typescript-eslint:
         applies-to: version-updates
         patterns:
           - typescript-eslint
           - "@typescript-eslint/*"
+      i18next:
+        applies-to: version-updates
+        patterns:
+          - i18next
+          - react-i18next
       npm-minor-patch:
         applies-to: version-updates
         update-types: [minor, patch]
         patterns: ["*"]
     ignore:
-      # TEMPORARY: no major updates until the Phase 4 framework upgrades
-      # (antd, Apollo, Vite) land. Most
-      # current majors can't pass before then. Remove this entry when they
-      # have (tracked on project #14).
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
       # Patched via `resolutions` against exact versions: a bump needs the
       # patch re-created, or the install fails.
       - dependency-name: usb
       - dependency-name: graphql
       - dependency-name: snapshot-diff
-      # antd 4 doesn't support React 19.
+      # React 19 changes the app itself, so it's a planned upgrade.
       - dependency-name: react
         update-types: ["version-update:semver-major"]
       - dependency-name: react-dom
@@ -64,6 +72,13 @@ updates:
       - dependency-name: "@types/react"
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      # The React and accessibility plugins don't support ESLint 10 yet.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint-plugin-file-progress
         update-types: ["version-update:semver-major"]
       # TypeScript minors can break the build, and typescript-eslint only
       # supports a set range (below 6.1 today), so bump it by hand.
@@ -74,11 +89,24 @@ updates:
       # CI and the app run on Node 24.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # Storybook is capped at 10.6.x (webpack5 builder).
+      # Storybook 11 is a planned upgrade.
       - dependency-name: storybook
-        versions: [">=10.7.0"]
+        update-types: ["version-update:semver-major"]
       - dependency-name: "@storybook/*"
-        versions: [">=10.7.0"]
+        update-types: ["version-update:semver-major"]
+      # `resolutions` holds styled-components at 5, so a PR wouldn't really
+      # update it.
+      - dependency-name: styled-components
+        update-types: ["version-update:semver-major"]
+      # Pothos 4 needs graphql 16.10, and ours is patched at 16.5.
+      - dependency-name: "@pothos/*"
+        update-types: ["version-update:semver-major"]
+      # Prettier 3 reformats the code, so the format check would fail.
+      - dependency-name: prettier
+        update-types: ["version-update:semver-major"]
+      # Version 6 is an empty stub: jest-dom has its own types from 6 on.
+      - dependency-name: "@types/testing-library__jest-dom"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
