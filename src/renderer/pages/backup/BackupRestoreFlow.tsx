@@ -22,6 +22,7 @@ import { zipSync } from "fflate";
 import BackupUploader from "./file/BackupUploader";
 import CollisionModal from "./CollisionModal";
 import DiffViewerModal from "./DiffViewerModal";
+import sdcardName from "./sdcardName";
 
 type ModelItem = {
   id: string;
@@ -541,7 +542,7 @@ const BackupRestoreFlow: React.FC = () => {
             />
             <div style={{ flex: 1 }}>
               <Typography.Text strong>
-                {directoryData?.name ?? t(`SD Card`)}
+                {sdcardName(directoryData?.name) ?? t(`SD Card`)}
               </Typography.Text>
               <div>
                 <Typography.Text type="secondary" style={{ fontSize: "12px" }}>

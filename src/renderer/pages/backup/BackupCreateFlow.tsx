@@ -25,6 +25,7 @@ import checks from "renderer/compatibility/checks";
 import { useTranslation } from "react-i18next";
 import legacyDownload from "js-file-download";
 import { delay } from "shared/tools";
+import sdcardName from "./sdcardName";
 
 const notAvailable = !environment.isElectron && !checks.hasFilesystemApi;
 
@@ -344,7 +345,7 @@ const BackupCreateFlow: React.FC = () => {
             />
             <div style={{ flex: 1 }}>
               <Typography.Text strong>
-                {directoryData?.name ?? t(`SD Card`)}
+                {sdcardName(directoryData?.name) ?? t(`SD Card`)}
               </Typography.Text>
               <div>
                 <Typography.Text type="secondary" style={{ fontSize: "12px" }}>
