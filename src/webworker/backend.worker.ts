@@ -1,5 +1,6 @@
 // EXECUTES IN A WEB WORKER
 
+import "shared/browserPolyfills";
 import {
   createBusBackend,
   createSchemaExecutor,

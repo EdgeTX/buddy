@@ -1,8 +1,9 @@
+import "../src/shared/browserPolyfills";
 import React from "react";
 import "antd/dist/reset.css";
 import "../src/renderer/index.css";
 import { I18nextProvider } from "react-i18next";
-import type { Preview } from "@storybook/react-webpack5";
+import type { Preview } from "@storybook/react-vite";
 import AntProvider from "../src/renderer/AntProvider";
 import i18n from "../src/test-utils/i18n";
 
