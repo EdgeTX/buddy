@@ -7,6 +7,7 @@ import tmp from "tmp-promise";
 import fs from "fs/promises";
 import path from "path";
 import { strToU8, zipSync } from "fflate";
+import { checkModelCollisions } from "shared/backend/services/backupStore";
 import { MAX_MODELS_BW, MAX_MODELS_COLOR } from "shared/firmware-constants";
 
 const requestWritableDirectory = vitest.fn<typeof window.showDirectoryPicker>();
@@ -2260,6 +2261,46 @@ describe("Backup", () => {
         expect(radioCollision).toBeDefined();
         expect(radioCollision.existingContent).toContain("baud: 9600");
         expect(radioCollision.backupContent).toContain("baud: 115200");
+      });
+
+      it("should detect a radio.yml collision when the SD card has no MODELS directory", async () => {
+        await fs.mkdir(path.join(tempDir.path, "RADIO"));
+        await fs.writeFile(
+          path.join(tempDir.path, "RADIO", "radio.yml"),
+          "baud: 9600\n"
+        );
+        const backupZip = createBackupZip(
+          [{ name: "model1", content: createModelYaml("Backup Model") }],
+          { "RADIO/radio.yml": "baud: 115200\n" }
+        );
+        const handle = await getOriginPrivateDirectory(
+          nodeAdapter,
+          tempDir.path
+        );
+
+        const collisions = await checkModelCollisions(
+          { id: "backup", data: backupZip },
+          handle
+        );
+
+        expect(collisions.map((c) => c.fileName)).toEqual(["RADIO/radio.yml"]);
+      });
+
+      it("should not report an unreadable SD card as having no collisions", async () => {
+        const backupZip = createBackupZip([
+          { name: "model1", content: createModelYaml("Backup Model") },
+        ]);
+        const handle = await getOriginPrivateDirectory(
+          nodeAdapter,
+          tempDir.path
+        );
+        vitest
+          .spyOn(handle, "getDirectoryHandle")
+          .mockRejectedValue(new DOMException("denied", "NotAllowedError"));
+
+        await expect(
+          checkModelCollisions({ id: "backup", data: backupZip }, handle)
+        ).rejects.toThrow("denied");
       });
 
       it("should detect all collisions even when backup contains .txt files with same base name as .yml", async () => {
