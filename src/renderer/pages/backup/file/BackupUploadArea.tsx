@@ -4,10 +4,11 @@ import {
   EyeOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { Upload, Button, Card, List, Checkbox, Modal, Typography } from "antd";
+import { Upload, Button, Card, Checkbox, Modal, Typography } from "antd";
 import React, { useState, useEffect } from "react";
 import ButtonTooltip from "renderer/components/ButtonTooltip";
 import styled from "styled-components";
+import { Item, ItemList } from "renderer/components/ItemList";
 import { useTranslation } from "react-i18next";
 import {
   extractYamlFromZip,
@@ -425,12 +426,13 @@ const BackupUploadArea: React.FC<Props> = ({
               </Checkbox>
             </div>
 
-            <List
-              bordered
+            <ItemList
+              $bordered
               style={{ maxHeight: "300px", overflowY: "auto" }}
-              dataSource={items}
-              renderItem={(item) => (
-                <List.Item
+            >
+              {items.map((item) => (
+                <Item
+                  key={item.id}
                   actions={[
                     ...(onPreviewModel
                       ? [
@@ -469,9 +471,9 @@ const BackupUploadArea: React.FC<Props> = ({
                   >
                     <span>{item.displayName}</span>
                   </Checkbox>
-                </List.Item>
-              )}
-            />
+                </Item>
+              ))}
+            </ItemList>
           </div>
 
           <div

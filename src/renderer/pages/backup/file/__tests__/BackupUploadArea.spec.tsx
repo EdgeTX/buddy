@@ -6,7 +6,13 @@ import {
   Observable,
 } from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { Modal } from "antd";
 import { strToU8, zipSync } from "fflate";
 import { render } from "test-utils/testing-library";
@@ -120,10 +126,10 @@ const renderUploader = ({ stored = [] as StoredBackup[], open = "" } = {}) => {
 };
 
 const listedModels = () =>
-  // eslint-disable-next-line testing-library/no-node-access
-  [...document.querySelectorAll(".ant-list-item .ant-checkbox-wrapper")].map(
-    ({ textContent }) => textContent
-  );
+  screen
+    .queryAllByRole("listitem")
+    .filter((item) => within(item).queryByRole("checkbox"))
+    .map((item) => item.textContent.replace("Remove", ""));
 
 describe("<BackupUploadArea />", () => {
   const warning = vi.spyOn(Modal, "warning");

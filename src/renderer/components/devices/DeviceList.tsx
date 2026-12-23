@@ -1,7 +1,8 @@
 import { UsbOutlined } from "@ant-design/icons";
-import { List, Skeleton, Typography } from "antd";
+import { Skeleton, Typography } from "antd";
 import React from "react";
 import { times } from "shared/tools";
+import { ItemList } from "renderer/components/ItemList";
 import SelectableItemList from "renderer/components/SelectableListItem";
 import useIsMobile from "renderer/hooks/useIsMobile";
 import { Device } from "./types";
@@ -23,43 +24,31 @@ const DeviceList: React.FC<Props> = ({
 }) => {
   const isMobile = useIsMobile();
   return (
-    <List
+    <ItemList
+      $large
       style={{
         height: "100%",
         minWidth: !isMobile ? "350px" : undefined,
         opacity: disabled ? "0.5" : undefined,
         pointerEvents: disabled ? "none" : undefined,
       }}
-      itemLayout={isMobile ? "vertical" : "horizontal"}
-      size="large"
-      dataSource={
-        loading
-          ? times(3).map(
-              (_, i): Device => ({
-                id: i.toString(),
-                vendorId: i.toString(),
-                productId: i.toString(),
-              })
-            )
-          : devices
-      }
-      renderItem={(device) => (
-        <Skeleton loading={!!loading} active avatar paragraph={{ rows: 1 }}>
-          <SelectableItemList
-            role="row"
-            aria-selected={device.id === selectedDeviceId}
-            key={device.id}
-            onClick={() => {
-              onSelected?.(device.id);
-            }}
-            actions={[
-              <Typography.Text type="secondary">
-                {device.vendorId}:{device.productId}
-              </Typography.Text>,
-            ]}
-          >
-            <List.Item.Meta
-              avatar={<UsbOutlined style={{ fontSize: "24px" }} />}
+    >
+      {loading
+        ? times(3).map((i) => (
+            <li key={i}>
+              <Skeleton active avatar paragraph={{ rows: 1 }} />
+            </li>
+          ))
+        : devices.map((device) => (
+            <SelectableItemList
+              role="row"
+              aria-selected={device.id === selectedDeviceId}
+              key={device.id}
+              onClick={() => {
+                onSelected?.(device.id);
+              }}
+              stacked={isMobile}
+              icon={<UsbOutlined style={{ fontSize: "24px" }} />}
               title={
                 <Typography.Text>
                   {device.productName ??
@@ -67,11 +56,14 @@ const DeviceList: React.FC<Props> = ({
                 </Typography.Text>
               }
               description={device.serialNumber ?? "-"}
+              actions={[
+                <Typography.Text type="secondary">
+                  {device.vendorId}:{device.productId}
+                </Typography.Text>,
+              ]}
             />
-          </SelectableItemList>
-        </Skeleton>
-      )}
-    />
+          ))}
+    </ItemList>
   );
 };
 

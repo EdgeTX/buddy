@@ -1,7 +1,7 @@
 import styled, { css } from "styled-components";
-import { List } from "antd";
+import { Item } from "./ItemList";
 
-const SelectableItemList = styled(List.Item)`
+const SelectableItemList = styled(Item)`
   background-color: ${(props) =>
     props["aria-selected"]
       ? css`

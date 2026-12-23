@@ -8,7 +8,6 @@ import {
   Tooltip,
   message,
   Card,
-  List,
   Checkbox,
   Typography,
   Progress,
@@ -22,6 +21,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { gql } from "renderer/__generated__/gql";
 import environment from "shared/environment";
 import checks from "renderer/compatibility/checks";
+import { Item, ItemList } from "renderer/components/ItemList";
 import { useTranslation } from "react-i18next";
 import legacyDownload from "js-file-download";
 import { delay } from "shared/tools";
@@ -398,12 +398,9 @@ const BackupCreateFlow: React.FC = () => {
             </Checkbox>
           </div>
 
-          <List
-            bordered
-            style={{ maxHeight: "300px", overflowY: "auto" }}
-            dataSource={availableModels}
-            renderItem={(model: ModelInfo) => (
-              <List.Item>
+          <ItemList $bordered style={{ maxHeight: "300px", overflowY: "auto" }}>
+            {availableModels.map((model: ModelInfo) => (
+              <Item key={model.fileName}>
                 <Checkbox
                   checked={selectedModels.includes(model.fileName)}
                   onChange={(e) =>
@@ -412,9 +409,9 @@ const BackupCreateFlow: React.FC = () => {
                 >
                   {model.displayName}
                 </Checkbox>
-              </List.Item>
-            )}
-          />
+              </Item>
+            ))}
+          </ItemList>
 
           <div style={{ marginTop: "16px" }}>
             <Typography.Text strong>{t(`Export format`)}</Typography.Text>
