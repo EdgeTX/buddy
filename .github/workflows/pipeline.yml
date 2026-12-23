@@ -109,7 +109,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: compiled-web
-          retention-days: 1
+          retention-days: 15
           if-no-files-found: error
           path: build
 
