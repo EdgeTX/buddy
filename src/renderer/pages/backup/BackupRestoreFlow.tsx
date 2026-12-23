@@ -133,7 +133,9 @@ const BackupRestoreFlow: React.FC = () => {
           backupContent
         }
       }
-    `)
+    `),
+    // The card's files can change between checks, so never reuse an old answer
+    { fetchPolicy: "network-only" }
   );
 
   const { data } = useQuery(
@@ -215,6 +217,10 @@ const BackupRestoreFlow: React.FC = () => {
             },
           });
 
+          if (collisionResult.error) {
+            throw new Error(collisionResult.error.message);
+          }
+
           const collisionData = collisionResult.data?.checkModelCollisions;
 
           if (collisionData && collisionData.length > 0) {
@@ -243,7 +249,12 @@ const BackupRestoreFlow: React.FC = () => {
           }
         }
       } catch (error) {
-        // Continue with restore without collision details
+        // Restoring now would silently skip any file already on the card
+        Modal.error({
+          title: t("Could not check the SD card for existing files"),
+          content: error instanceof Error ? error.message : undefined,
+        });
+        return;
       }
     }
 

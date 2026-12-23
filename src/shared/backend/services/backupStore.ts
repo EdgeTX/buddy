@@ -471,12 +471,19 @@ export const checkModelCollisions = async (
         })
       : modelEntries;
 
-    // Get MODELS directory from SD card
-    const modelsDirectory = await directoryHandle.getDirectoryHandle("MODELS");
+    // Without a MODELS directory no model can collide, but radio.yml still can
+    const modelsDirectory = await directoryHandle
+      .getDirectoryHandle("MODELS")
+      .catch((error: unknown) => {
+        if ((error as Error | undefined)?.name === "NotFoundError") {
+          return undefined;
+        }
+        throw error;
+      });
 
     for (const entry of entriesToCheck) {
       const fileName = entry.name.split("/").pop();
-      if (!fileName) continue;
+      if (!fileName || !modelsDirectory) continue;
 
       const modelName = fileName.replace(".yml", "");
 
