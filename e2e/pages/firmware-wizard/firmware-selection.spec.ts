@@ -1,6 +1,5 @@
 import md5 from "md5";
 import { Readable } from "stream";
-import clipboardy from "clipboardy";
 import fs from "fs/promises";
 import path from "path";
 import { test, expect } from "../pageTest";
@@ -151,7 +150,6 @@ const streamToString = (stream: Readable): Promise<string> => {
 
 test("Copy URL button copies a link to the selected firmware", async ({
   page,
-  isLinux,
   isElectron,
   browserName,
 }) => {
@@ -169,13 +167,12 @@ test("Copy URL button copies a link to the selected firmware", async ({
 
   await page.getByRole("button", { name: "Copy URL" }).click();
 
-  if (isLinux && !isElectron) {
+  // Read it through the page: headless Chromium has its own clipboard on macOS.
+  // The desktop app allows this itself.
+  if (!isElectron) {
     await page.context().grantPermissions(["clipboard-read"]);
   }
-
-  const copiedUrl = isLinux
-    ? await page.evaluate(() => navigator.clipboard.readText())
-    : await clipboardy.read();
+  const copiedUrl = await page.evaluate(() => navigator.clipboard.readText());
 
   if (isElectron) {
     expect(copiedUrl).toBe(
