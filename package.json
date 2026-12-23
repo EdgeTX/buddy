@@ -176,7 +176,6 @@
     "@vitest/ui": "^4.0.18",
     "@vitest/web-worker": "^4.0.18",
     "buffer": "^6.0.3",
-    "clipboardy": "2.3.0",
     "confusing-browser-globals": "^1.0.11",
     "directory-tree": "^3.9.0",
     "dotenv": "^10.0.0",
