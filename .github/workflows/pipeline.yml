@@ -84,8 +84,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
 
   # The web build, for the web tests, the PR preview and buddy.edgetx.org. Kept
-  # apart from the desktop builds so tests and previews don't wait for a macOS
-  # runner.
+  # apart from the desktop builds so the website never waits for a macOS runner.
   compile-web:
     runs-on: ubuntu-22.04
     steps:
@@ -109,7 +108,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: compiled-web
-          retention-days: 15
+          retention-days: 1
           if-no-files-found: error
           path: build
 
@@ -336,10 +335,34 @@ jobs:
             ✅ Storybook: ${{ steps.cloudflare-preview.outputs.deployment-url }}/storybook
           edit-mode: replace
 
-  # The desktop apps and the website are published together: both wait for all
-  # the tests, and the website goes out once the apps have.
+  # Doesn't wait for the desktop apps, so a problem with those builds can't hold
+  # up the website
+  release-web-prod:
+    needs: [e2e-web, storybook]
+    runs-on: ubuntu-22.04
+    # Not for version tags: tagging an older commit would put the old website back
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Fetch compiled source
+        uses: actions/download-artifact@v8
+        with:
+          name: compiled-web
+          path: build
+
+      - name: Publish
+        id: cloudflare-publish
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy build/renderer --project-name=buddy
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
   release-app:
-    needs: [build-and-test-app, e2e-web, storybook]
+    needs: build-and-test-app
     runs-on: ubuntu-22.04
     if: github.event_name != 'pull_request'
     permissions:
@@ -388,27 +411,3 @@ jobs:
             app-builds/*.msi
             app-builds/*.AppImage
           draft: true
-
-  release-web-prod:
-    needs: release-app
-    runs-on: ubuntu-22.04
-    # Not for version tags: tagging an older commit would put the old website back
-    if: github.ref == 'refs/heads/main'
-    permissions:
-      contents: read
-      deployments: write
-    steps:
-      - name: Fetch compiled source
-        uses: actions/download-artifact@v8
-        with:
-          name: compiled-web
-          path: build
-
-      - name: Publish
-        id: cloudflare-publish
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy build/renderer --project-name=buddy
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
