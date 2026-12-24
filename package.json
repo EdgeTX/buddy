@@ -71,7 +71,7 @@
     "events": "^3.3.0",
     "fflate": "^0.8.2",
     "get-stream": "^6.0.1",
-    "got": "^11.8.6",
+    "got": "^16.2.0",
     "graphql": "16.5.0",
     "graphql-subscriptions": "^2.0.0",
     "graphql-tag": "^2.13.0",
