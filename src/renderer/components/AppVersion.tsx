@@ -1,6 +1,6 @@
 import React from "react";
 
-// Both values are set at build time by webpack (see webpack/renderer.config.js)
+// Both values are set at build time by Vite (see vite/renderer.config.mts)
 const AppVersion: React.FC = () => {
   const version = process.env.BUDDY_VERSION;
   const commit = process.env.BUDDY_COMMIT;
