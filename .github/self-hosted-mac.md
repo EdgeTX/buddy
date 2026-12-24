@@ -48,8 +48,27 @@ dependencies: anything in the PR can run on the machine.
 
    ```sh
    ./svc.sh install
+   /usr/libexec/PlistBuddy -c "Delete :SessionCreate" "$(cat .service)"
    ./svc.sh start
    ```
+
+   The middle line matters. With `SessionCreate`, the runner gets a session of
+   its own, and macOS won't let the app open a window unless this user is the one
+   on screen. The desktop tests then fail with a timeout in `firstWindow`.
+   `./svc.sh install` puts the setting back, so repeat the line after every
+   install.
+
+## Go easy on the internet connection
+
+Each build uploads several hundred megabytes. To slow that down, set how many
+parts are uploaded at once in the runner's `.env` file:
+
+```sh
+ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY=2
+```
+
+The runner only reads the file when it starts, so run `./svc.sh stop` and
+`./svc.sh start` afterwards, while no build is running.
 
 ## Let the workflow see it
 

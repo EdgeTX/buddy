@@ -32,24 +32,6 @@ const usbBindingsPlugin = (): Plugin => ({
   },
 });
 
-/**
- * native-file-system-adapter awaits replacements for anything the browser is
- * missing. Electron has it all, and CommonJS modules can't await.
- */
-const nativeFileSystemPlugin = (): Plugin => ({
-  name: "buddy-native-file-system",
-  transform: (code, id) =>
-    /[\\/]native-file-system-adapter[\\/]/.test(id)
-      ? {
-          code: code.replace(
-            /^(const \w+ = globalThis\.\w+) \|\| await import\(.*$/gm,
-            "$1;"
-          ),
-          map: null,
-        }
-      : undefined,
-});
-
 export default defineConfig(({ mode }) => {
   const environment = (name: string, entry: string): EnvironmentOptions => ({
     consumer: "server",
@@ -87,7 +69,7 @@ export default defineConfig(({ mode }) => {
   return {
     root,
     publicDir: false,
-    plugins: [usbBindingsPlugin(), nativeFileSystemPlugin()],
+    plugins: [usbBindingsPlugin()],
     resolve: { tsconfigPaths: true },
     define: {
       "process.env.NODE_ENV": JSON.stringify(mode),

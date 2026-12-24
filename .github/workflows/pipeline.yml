@@ -210,6 +210,9 @@ jobs:
       - name: Setup Code Signing (macOS)
         if: runner.os == 'macOS' && github.event_name != 'pull_request'
         run: |
+          # The certificate's name has accents. codesign can't find it unless
+          # macOS uses UTF-8, which it doesn't by default on our own Mac.
+          printf '__CF_USER_TEXT_ENCODING=0x%X:0x8000100:0x0\n' "$(id -u)" >> $GITHUB_ENV
           # Code signing
           echo 'CSC_LINK=${{ secrets.APPLE_CERT }}' >> $GITHUB_ENV
           echo 'CSC_KEY_PASSWORD=${{ secrets.APPLE_CERT_PASSWORD }}' >> $GITHUB_ENV
