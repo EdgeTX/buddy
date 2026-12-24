@@ -7745,7 +7745,7 @@ __metadata:
     jest-styled-components: "npm:^7.4.1"
     js-file-download: "npm:^0.4.12"
     jsdom: "npm:^24.1.3"
-    ky: "npm:^1.14.3"
+    ky: "npm:^2.2.0"
     lint-staged: "npm:^12.5.0"
     markdown-to-jsx: "npm:7.7.17"
     md5: "npm:^2.3.0"
@@ -11162,10 +11162,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ky@npm:^1.14.3":
-  version: 1.14.3
-  resolution: "ky@npm:1.14.3"
-  checksum: 10c0/8e91c9512c8f1501201108ad58ed437eaf3f5b0a0da842bd846d785932426e84a31cf51d0fffce1921d4e70e26465a9b2b89ed2477822975568258a1fa68a740
+"ky@npm:^2.2.0":
+  version: 2.2.0
+  resolution: "ky@npm:2.2.0"
+  checksum: 10c0/084eebe1d6cc715ac675cf6c2395827447a780ddf610cec32ae5381abc35b48aba75f7f3ad081673905e17355a45d6c0e011f777699becd86377a03bad65fc83
   languageName: node
   linkType: hard
 
