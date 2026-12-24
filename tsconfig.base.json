@@ -23,7 +23,7 @@
       "w3c-web-usb",
       "node",
       "vitest/globals",
-      "testing-library__jest-dom"
+      "@testing-library/jest-dom/vitest"
     ],
     "baseUrl": "./src"
   }

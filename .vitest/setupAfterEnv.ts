@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 import "jest-styled-components";
 import dotenv from "dotenv";
 import { vi } from "vitest";

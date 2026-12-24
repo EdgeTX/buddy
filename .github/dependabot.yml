@@ -104,9 +104,6 @@ updates:
       # Prettier 3 reformats the code, so the format check would fail.
       - dependency-name: prettier
         update-types: ["version-update:semver-major"]
-      # Version 6 is an empty stub: jest-dom has its own types from 6 on.
-      - dependency-name: "@types/testing-library__jest-dom"
-        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
