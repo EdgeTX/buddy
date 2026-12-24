@@ -127,7 +127,18 @@ describe("Restoring a backup over existing files", () => {
     fireEvent.click(screen.getByText("Restore"));
 
     await waitFor(() => expect(restore).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
     expect(checkCollisions).toHaveBeenCalledTimes(2);
+
+    // Wait for the restore to finish, or its timers would run during a later
+    // test, or not at all
+    expect(
+      await screen.findByText("Models restored successfully")
+    ).toBeInTheDocument();
+    await waitFor(
+      () => expect(screen.queryByRole("progressbar")).not.toBeInTheDocument(),
+      { timeout: 3000 }
+    );
   });
 
   it("should stop and say so when the SD card can't be checked", async () => {
