@@ -1,7 +1,8 @@
 import { InfoCircleOutlined } from "@ant-design/icons";
 import React, { useEffect, useState } from "react";
 import { JobStatus } from "shared/backend/types";
-import { TFunction, useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import type { FlashingBuildStageStatus } from "./FlashJobTimeline";
 
 const pad2 = (n: number): string => n.toString().padStart(2, "0");

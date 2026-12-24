@@ -1,6 +1,6 @@
 import i18n from "i18next";
+import type { CustomTypeOptions } from "i18next";
 import detector from "i18next-browser-languagedetector";
-import { CustomTypeOptions } from "react-i18next";
 import LazyImportPlugin from "./LazyImportPlugin";
 import languages from "./languages";
 
@@ -41,7 +41,7 @@ void i18n
       transKeepBasicHtmlNodesFor: [],
     },
     detection: {
-      convertDetectedLanguage: (lng: string) => lng.split("-")[0],
+      convertDetectedLanguage: (lng) => lng.split("-")[0] ?? lng,
     },
   });
 
