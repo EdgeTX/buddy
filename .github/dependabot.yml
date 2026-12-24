@@ -94,10 +94,6 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@storybook/*"
         update-types: ["version-update:semver-major"]
-      # `resolutions` holds styled-components at 5, so a PR wouldn't really
-      # update it.
-      - dependency-name: styled-components
-        update-types: ["version-update:semver-major"]
       # Pothos 4 needs graphql 16.10, and ours is patched at 16.5.
       - dependency-name: "@pothos/*"
         update-types: ["version-update:semver-major"]

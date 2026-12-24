@@ -9,7 +9,7 @@ const SelectableItemList = styled(Item)`
         `
       : undefined};
 
-  :hover {
+  &:hover {
     cursor: pointer;
     background-color: var(--ant-color-primary-bg);
   }
