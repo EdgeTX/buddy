@@ -49,9 +49,6 @@ const electronPlugin = (): Plugin => ({
   },
 });
 
-// Only used by the desktop app's main process, which shares this code
-const external = ["got", "get-stream"];
-
 export default defineConfig(({ mode }) => ({
   root: path.join(root, "src/renderer"),
   // The desktop app opens the page from disk, so every path must be relative
@@ -82,7 +79,6 @@ export default defineConfig(({ mode }) => ({
   },
   worker: {
     format: "es",
-    rolldownOptions: { external },
   },
   build: {
     outDir: path.join(root, "build/renderer"),
@@ -95,7 +91,6 @@ export default defineConfig(({ mode }) => ({
       /\.(png|jpe?g|gif|webp)$/i.test(file) ? true : undefined,
     chunkSizeWarningLimit: 3000,
     rolldownOptions: {
-      external,
       output: {
         entryFileNames: "main-[hash].js",
         assetFileNames: "[name]-[hash][extname]",
