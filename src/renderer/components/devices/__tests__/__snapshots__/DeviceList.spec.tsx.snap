@@ -2,17 +2,8 @@
 
 exports[`<DeviceList /> > should render a device as selected 1`] = `
 .c1 {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: -ms-flexbox;
   display: flex;
-  -webkit-align-items: center;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
   align-items: center;
-  -webkit-box-pack: justify;
-  -webkit-justify-content: space-between;
-  -ms-flex-pack: justify;
   justify-content: space-between;
   padding: var(--ant-padding-content-vertical) 0;
   border-bottom: 1px solid var(--ant-color-split);
@@ -22,13 +13,11 @@ exports[`<DeviceList /> > should render a device as selected 1`] = `
   border-bottom: none;
 }
 
-.c8 > .c0 {
+.c8 >.c0 {
   padding: var(--ant-padding-content-vertical-lg) var(--ant-padding-content-horizontal-lg);
 }
 
 .c7 {
-  -webkit-flex: none;
-  -ms-flex: none;
   flex: none;
   margin: 0 0 0 var(--ant-margin-xxl);
   padding: 0;
@@ -36,7 +25,7 @@ exports[`<DeviceList /> > should render a device as selected 1`] = `
   list-style: none;
 }
 
-.c7 > li {
+.c7 >li {
   position: relative;
   display: inline-block;
   padding: 0 var(--ant-padding-xs);
@@ -45,34 +34,24 @@ exports[`<DeviceList /> > should render a device as selected 1`] = `
   text-align: center;
 }
 
-.c7 > li:first-child {
+.c7 >li:first-child {
   padding-left: 0;
 }
 
-.c7 > li:not(:last-child)::after {
+.c7 >li:not(:last-child)::after {
   position: absolute;
   top: 50%;
   right: 0;
   width: 1px;
   height: 14px;
   background-color: var(--ant-color-split);
-  -webkit-transform: translateY(-50%);
-  -ms-transform: translateY(-50%);
   transform: translateY(-50%);
   content: "";
 }
 
 .c3 {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: -ms-flexbox;
   display: flex;
-  -webkit-flex: 1;
-  -ms-flex: 1;
   flex: 1;
-  -webkit-align-items: flex-start;
-  -webkit-box-align: flex-start;
-  -ms-flex-align: flex-start;
   align-items: flex-start;
   max-width: 100%;
 }
@@ -99,15 +78,13 @@ exports[`<DeviceList /> > should render a device as selected 1`] = `
   background-color: var(--ant-color-primary-bg);
 }
 
-@media screen and (max-width:576px) {
+@media screen and (max-width: 576px) {
   .c1 {
-    -webkit-flex-wrap: wrap;
-    -ms-flex-wrap: wrap;
     flex-wrap: wrap;
   }
 }
 
-@media screen and (max-width:768px) {
+@media screen and (max-width: 768px) {
   .c7 {
     margin-left: var(--ant-margin-lg);
   }
@@ -182,17 +159,8 @@ exports[`<DeviceList /> > should render a device as selected 1`] = `
 
 exports[`<DeviceList /> > should render a device details 1`] = `
 .c1 {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: -ms-flexbox;
   display: flex;
-  -webkit-align-items: center;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
   align-items: center;
-  -webkit-box-pack: justify;
-  -webkit-justify-content: space-between;
-  -ms-flex-pack: justify;
   justify-content: space-between;
   padding: var(--ant-padding-content-vertical) 0;
   border-bottom: 1px solid var(--ant-color-split);
@@ -202,13 +170,11 @@ exports[`<DeviceList /> > should render a device details 1`] = `
   border-bottom: none;
 }
 
-.c8 > .c0 {
+.c8 >.c0 {
   padding: var(--ant-padding-content-vertical-lg) var(--ant-padding-content-horizontal-lg);
 }
 
 .c7 {
-  -webkit-flex: none;
-  -ms-flex: none;
   flex: none;
   margin: 0 0 0 var(--ant-margin-xxl);
   padding: 0;
@@ -216,7 +182,7 @@ exports[`<DeviceList /> > should render a device details 1`] = `
   list-style: none;
 }
 
-.c7 > li {
+.c7 >li {
   position: relative;
   display: inline-block;
   padding: 0 var(--ant-padding-xs);
@@ -225,34 +191,24 @@ exports[`<DeviceList /> > should render a device details 1`] = `
   text-align: center;
 }
 
-.c7 > li:first-child {
+.c7 >li:first-child {
   padding-left: 0;
 }
 
-.c7 > li:not(:last-child)::after {
+.c7 >li:not(:last-child)::after {
   position: absolute;
   top: 50%;
   right: 0;
   width: 1px;
   height: 14px;
   background-color: var(--ant-color-split);
-  -webkit-transform: translateY(-50%);
-  -ms-transform: translateY(-50%);
   transform: translateY(-50%);
   content: "";
 }
 
 .c3 {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: -ms-flexbox;
   display: flex;
-  -webkit-flex: 1;
-  -ms-flex: 1;
   flex: 1;
-  -webkit-align-items: flex-start;
-  -webkit-box-align: flex-start;
-  -ms-flex-align: flex-start;
   align-items: flex-start;
   max-width: 100%;
 }
@@ -275,15 +231,13 @@ exports[`<DeviceList /> > should render a device details 1`] = `
   background-color: var(--ant-color-primary-bg);
 }
 
-@media screen and (max-width:576px) {
+@media screen and (max-width: 576px) {
   .c1 {
-    -webkit-flex-wrap: wrap;
-    -ms-flex-wrap: wrap;
     flex-wrap: wrap;
   }
 }
 
-@media screen and (max-width:768px) {
+@media screen and (max-width: 768px) {
   .c7 {
     margin-left: var(--ant-margin-lg);
   }
@@ -365,6 +319,10 @@ exports[`<DeviceList /> > should render loading when device list is loading 1`] 
   color: var(--ant-color-text);
   font-size: var(--ant-font-size);
   line-height: var(--ant-line-height);
+}
+
+.c0 >.sc-bdnzsD {
+  padding: var(--ant-padding-content-vertical-lg) var(--ant-padding-content-horizontal-lg);
 }
 
 <ul

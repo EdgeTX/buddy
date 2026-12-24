@@ -29,13 +29,13 @@ const Container = styled.div`
   }
 `;
 
-const Overlay = styled.div<{ visible: boolean }>`
+const Overlay = styled.div<{ $visible: boolean }>`
   height: 100%;
   flex: 1;
   transition: opacity 0.5s;
   background-color: white;
-  ${({ visible }) =>
-    visible
+  ${({ $visible }) =>
+    $visible
       ? css`
           opacity: 0.7;
           pointer-events: all;
@@ -70,7 +70,7 @@ const ExecutionOverlay: React.FC<
       <>
         <Container>
           <Overlay
-            visible={!!jobId}
+            $visible={!!jobId}
             onClick={() => {
               if (!active) {
                 onClose();

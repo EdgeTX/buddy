@@ -15,19 +15,19 @@ import useCreateFlashJob from "renderer/hooks/useCreateFlashJob";
 import { useTranslation } from "react-i18next";
 import useFlags from "renderer/hooks/useFlags";
 
-const Container = styled.div<{ isMobile: boolean }>`
+const Container = styled.div<{ $isMobile: boolean }>`
   display: flex;
   height: 100%;
-  flex-direction: ${({ isMobile }) => (isMobile ? "column" : "row")};
+  flex-direction: ${({ $isMobile }) => ($isMobile ? "column" : "row")};
   justify-content: space-around;
   width: 100%;
-  max-height: ${({ isMobile }) => (!isMobile ? "300px" : "unset")};
+  max-height: ${({ $isMobile }) => (!$isMobile ? "300px" : "unset")};
   margin-top: 32px;
   margin-bottom: 32px;
 
   .flash-component {
     text-align: center;
-    width: ${({ isMobile }) => (!isMobile ? "200px" : "unset")};
+    width: ${({ $isMobile }) => (!$isMobile ? "200px" : "unset")};
   }
 `;
 
@@ -87,7 +87,7 @@ const OverviewStep: StepComponent = ({ onRestart, onPrevious }) => {
               </Typography.Text>
             </Centered>
             <Centered style={{ height: "100%" }}>
-              <Container isMobile={isMobile}>
+              <Container $isMobile={isMobile}>
                 <div className="flash-component">
                   <Typography.Title level={3} style={{ textAlign: "center" }}>
                     {t(`Firmware`)}

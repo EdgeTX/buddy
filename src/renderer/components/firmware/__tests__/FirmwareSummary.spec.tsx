@@ -223,7 +223,7 @@ describe("<FirmwareSummary />", () => {
         <DocumentFragment>
       -   <div>
           <div
-      -       class="sc-aXZVg cZVjIL"
+      -       class="sc-bdnzsD hHxpFr"
       -       style="margin-bottom: 32px;"
       +     class="ant-space ant-space-vertical ant-space-gap-row-large ant-space-gap-col-large css-var-root"
       +     style="width: 100%;"
@@ -236,7 +236,7 @@ describe("<FirmwareSummary />", () => {
       -           class="ant-skeleton-avatar ant-skeleton-avatar-lg ant-skeleton-avatar-square"
       -           style="height: 64px; width: 64px;"
       +       <div
-      +         class="sc-aXZVg cZVjIL"
+      +         class="sc-bdnzsD hHxpFr"
       +       >
       +         <img
       +           alt="EdgeTX logo"
@@ -251,7 +251,7 @@ describe("<FirmwareSummary />", () => {
             >
               <div
       -         class="ant-skeleton-section"
-      +         class="sc-aXZVg cZVjIL"
+      +         class="sc-bdnzsD hHxpFr"
               >
       -         <ul
       -           class="ant-skeleton-paragraph"
