@@ -141,12 +141,42 @@ jobs:
 
   # --- 2. Slow builds and tests, only once the checks pass ---
 
+  # GitHub is often short of Macs, so use our own when it is online and idle. See
+  # .github/self-hosted-mac.md. Anything unexpected means GitHub's Macs.
+  pick-mac:
+    needs: [checks, test]
+    runs-on: ubuntu-22.04
+    permissions: {}
+    outputs:
+      runner: ${{ steps.pick.outputs.runner }}
+    steps:
+      - name: Pick a Mac
+        id: pick
+        env:
+          # The workflow's own token isn't allowed to list the runners
+          GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+          # Not for code from outside: forks and new versions of dependencies
+          TRUSTED: >-
+            ${{ github.event_name != 'pull_request' ||
+            (github.event.pull_request.head.repo.full_name == github.repository &&
+            github.event.pull_request.user.login != 'dependabot[bot]') }}
+        run: |
+          runner=macos-latest
+          if [ "$TRUSTED" = true ] && [ -n "$GH_TOKEN" ]; then
+            idle="$(timeout 30 gh api "repos/$GITHUB_REPOSITORY/actions/runners" --jq \
+              '.runners[] | select(.status == "online" and (.busy | not) and any(.labels[]; .name == "buddy-mac")) | .name')" ||
+              { echo "::warning::Could not list the runners"; idle=""; }
+            if [ -n "$idle" ]; then runner=buddy-mac; fi
+          fi
+          echo "::notice::Using $runner for the Mac build"
+          echo "runner=$runner" >> "$GITHUB_OUTPUT"
+
   # Compiles, packages and tests on the same runner, so each system needs only
   # one. macOS runners are often in short supply, so a build that fails the checks
   # doesn't ask for one.
   build-and-test-app:
-    needs: [checks, test]
-    runs-on: ${{ matrix.os }}
+    needs: pick-mac
+    runs-on: ${{ matrix.os == 'macos-latest' && needs.pick-mac.outputs.runner || matrix.os }}
     env:
       DISPLAY: :0
     strategy:
@@ -160,7 +190,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "24"
-          cache: "yarn"
+          # Our own Mac keeps its packages between builds
+          cache: ${{ runner.environment == 'github-hosted' && 'yarn' || '' }}
 
       - name: Install
         env:
@@ -182,10 +213,11 @@ jobs:
           # Code signing
           echo 'CSC_LINK=${{ secrets.APPLE_CERT }}' >> $GITHUB_ENV
           echo 'CSC_KEY_PASSWORD=${{ secrets.APPLE_CERT_PASSWORD }}' >> $GITHUB_ENV
-          # Notarization
-          mkdir -p ~/private_keys/
-          echo '${{ secrets.APPLE_API_KEY }}' > ~/private_keys/AuthKey_${{ secrets.APPLE_API_KEY_ID }}.p8
-          echo 'APPLE_API_KEY=~/private_keys/AuthKey_${{ secrets.APPLE_API_KEY_ID }}.p8' >> $GITHUB_ENV
+          # Notarization. The runner empties this folder after the job, which
+          # matters on our own Mac.
+          key="$RUNNER_TEMP/AuthKey_${{ secrets.APPLE_API_KEY_ID }}.p8"
+          echo '${{ secrets.APPLE_API_KEY }}' > "$key"
+          echo "APPLE_API_KEY=$key" >> $GITHUB_ENV
           echo 'APPLE_API_KEY_ID=${{ secrets.APPLE_API_KEY_ID }}' >> $GITHUB_ENV
           echo 'APPLE_API_ISSUER=${{ secrets.APPLE_API_ISSUER_ID }}' >> $GITHUB_ENV
 
