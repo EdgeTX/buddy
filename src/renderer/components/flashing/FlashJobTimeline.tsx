@@ -11,6 +11,7 @@ import {
 import { Alert, Button, Progress, Steps, Typography } from "antd";
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import useBuildErrorMessage from "renderer/hooks/useBuildErrorMessage";
 import FlashBuildStatus from "./FlashBuildStatus";
 
 export type FlashingBuildStageStatus = {
@@ -23,6 +24,7 @@ type FlashingStageStatus = {
   started: boolean;
   completed: boolean;
   error?: string | null;
+  errorType?: string | null;
   status?: FlashingBuildStageStatus | null;
 };
 
@@ -312,6 +314,7 @@ const FlashJobTimeline: React.FC<Props> = ({
   const { t } = useTranslation("flashing");
   const stageConfigs = useStageConfigs();
   const specialErrors = useSpecialErrors();
+  const buildErrorMessage = useBuildErrorMessage();
 
   const lastStepCompleted =
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -405,13 +408,8 @@ const FlashJobTimeline: React.FC<Props> = ({
                       <Alert
                         style={{ marginTop: 16, marginRight: 16 }}
                         title={t(`Error`)}
-                        description={stageStatus.error}
+                        description={buildErrorMessage(stageStatus)}
                         type="error"
-                        action={
-                          <Button disabled size="small" danger>
-                            {t(`Details`)}
-                          </Button>
-                        }
                       />
                     ))}
                 </div>

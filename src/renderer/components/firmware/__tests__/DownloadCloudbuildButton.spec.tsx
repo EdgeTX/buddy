@@ -86,6 +86,44 @@ describe("<DownloadCloudbuildButton />", () => {
     await screen.findByText("Build failed");
   });
 
+  it.each([
+    [
+      "a known reason",
+      { error: "text of the server", errorType: "too_big" },
+      "The firmware is too big for this radio. Try fewer options or another language.",
+    ],
+    [
+      "a new reason",
+      { error: "text of the server", errorType: "something_new" },
+      "text of the server",
+    ],
+  ])("should explain why the build failed: %s", async (_, failure, message) => {
+    render(
+      <MockedProvider
+        mocks={[
+          createCloudFirmware(
+            "v2.11.0",
+            "st16",
+            [],
+            false,
+            true,
+            false,
+            0,
+            failure
+          ),
+        ]}
+      >
+        <DownloadCloudbuildButton version="v2.11.0" target="st16">
+          Download firmware
+        </DownloadCloudbuildButton>
+      </MockedProvider>
+    );
+
+    fireEvent.click(screen.getByText("Download firmware"));
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(screen.getByText("Could not build firmware")).toBeVisible();
+  });
+
   it("should be disabled when disabled", () => {
     render(
       <MockedProvider mocks={[]}>

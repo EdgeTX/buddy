@@ -7,6 +7,8 @@ const createQuery = gql(/* GraphQL */ `
     cloudFirmware(params: $params) {
       status
       downloadUrl
+      error
+      errorType
     }
   }
 `);

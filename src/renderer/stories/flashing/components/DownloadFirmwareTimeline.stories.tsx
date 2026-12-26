@@ -50,6 +50,7 @@ export const buildError: React.FC = () => (
           jobStatus: "BUILD_ERROR",
           startedAt: new Date().getTime().toString(),
         },
+        errorType: "too_big",
         completed: false,
       },
       download: {

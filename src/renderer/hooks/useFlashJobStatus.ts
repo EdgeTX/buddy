@@ -52,6 +52,7 @@ export default (jobId?: string) => {
         completed
         progress
         error
+        errorType
         status {
           jobStatus
           startedAt
@@ -109,6 +110,7 @@ export default (jobId?: string) => {
             completed
             progress
             error
+            errorType
             status {
               jobStatus
               startedAt

@@ -43,6 +43,9 @@ type Artifact = {
 
 type Job = {
   status: JobStatus;
+  // Why the build failed: for programs, and as an English text for users
+  error_type?: string;
+  error?: string;
   build_attempts: number;
   artifacts?: [Artifact];
   build_started_at: string;
@@ -50,6 +53,11 @@ type Job = {
   created_at: string;
   updated_at: string;
 };
+
+export type BuildError = Error & { errorType?: string };
+
+const buildError = ({ error, error_type: errorType }: Job): BuildError =>
+  Object.assign(new Error(error ?? "Build failed"), { errorType });
 
 export const fetchTargets = async (): Promise<CloudTargets> => {
   const response = await ky("https://cloudbuild.edgetx.org/api/targets");
@@ -126,7 +134,7 @@ export const waitForJobSuccess = async (
 
       if (jobStatus.status === "BUILD_ERROR") {
         clearTimeout(timeoutId);
-        throw new Error("Build failed");
+        throw buildError(jobStatus);
       }
 
       if (jobStatus.status === "BUILD_SUCCESS") {

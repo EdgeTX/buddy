@@ -479,4 +479,83 @@ describe("Cloudbuild Query", () => {
       nockDone();
     });
   });
+
+  describe("failed builds", () => {
+    const failedJob = {
+      status: "BUILD_ERROR",
+      error_type: "too_big",
+      error: "The firmware is too big",
+      artifacts: [],
+    };
+    const params = { release: "v2.11.6", target: "tx12mk2", flags: [] };
+
+    it("should return the reason", async () => {
+      nock("https://cloudbuild.edgetx.org")
+        .post("/api/jobs")
+        .reply(201, failedJob)
+        .post("/api/status")
+        .reply(200, failedJob);
+
+      const created = await backend.mutate({
+        mutation: gql`
+          mutation CreateCloudFirmware($params: CloudFirmwareParams!) {
+            createCloudFirmware(params: $params) {
+              status
+              downloadUrl
+              error
+              errorType
+            }
+          }
+        `,
+        variables: { params },
+      });
+      const queried = await backend.query({
+        query: gql`
+          query CloudFirmware($params: CloudFirmwareParams!) {
+            cloudFirmware(params: $params) {
+              status
+              downloadUrl
+              error
+              errorType
+            }
+          }
+        `,
+        variables: { params },
+      });
+
+      const expected = {
+        status: "BUILD_ERROR",
+        downloadUrl: null,
+        error: "The firmware is too big",
+        errorType: "too_big",
+      };
+      expect(created.errors).toBeFalsy();
+      expect(created.data?.createCloudFirmware).toEqual(expected);
+      expect(queried.errors).toBeFalsy();
+      expect(queried.data?.cloudFirmware).toEqual(expected);
+    });
+
+    it("should pass the reason on when waiting for the build", async () => {
+      nock("https://cloudbuild.edgetx.org")
+        .post("/api/status")
+        .reply(200, failedJob);
+
+      await expect(
+        backend.context.cloudbuild.waitForJobSuccess(params, () => {})
+      ).rejects.toMatchObject({
+        message: "The firmware is too big",
+        errorType: "too_big",
+      });
+    });
+
+    it("should not need a reason", async () => {
+      nock("https://cloudbuild.edgetx.org")
+        .post("/api/status")
+        .reply(200, { status: "BUILD_ERROR" });
+
+      await expect(
+        backend.context.cloudbuild.waitForJobSuccess(params, () => {})
+      ).rejects.toMatchObject({ message: "Build failed" });
+    });
+  });
 });

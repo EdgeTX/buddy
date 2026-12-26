@@ -670,7 +670,8 @@ export const createCloudFirmware = (
   build_finished?: boolean,
   build_error?: boolean,
   error?: boolean,
-  delay = 200
+  delay = 200,
+  failure: { error?: string; errorType?: string } = {}
 ): MockedResponse => ({
   request: {
     query: gql`
@@ -678,6 +679,8 @@ export const createCloudFirmware = (
         createCloudFirmware(params: $params) {
           status
           downloadUrl
+          error
+          errorType
         }
       }
     `,
@@ -702,6 +705,8 @@ export const createCloudFirmware = (
             downloadUrl: build_finished
               ? "https://test-cloudbuild.edgetx.org/da28e356449e54c57f0e5e356bd5ec5709128ff7-fe4a260cd3251164f544654df3504a9c5d7f1e0b0d8a565941415ed4e9b8e042"
               : "",
+            error: failure.error ?? null,
+            errorType: failure.errorType ?? null,
           },
     },
   },
