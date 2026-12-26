@@ -9,6 +9,10 @@ import { root, target } from "./shared.mts";
 
 const require = createRequire(import.meta.url);
 
+const { version } = JSON.parse(
+  readFileSync(path.join(root, "package.json"), "utf8")
+) as { version: string };
+
 /**
  * usb looks for its native module in node_modules at run time, which isn't
  * packaged. Copy it next to main.js and load that copy.
@@ -76,6 +80,7 @@ export default defineConfig(({ mode }) => {
       "process.env.GITHUB_PR_BUILDS_KEY": JSON.stringify(
         process.env.GITHUB_PR_BUILDS_KEY ?? null
       ),
+      "process.env.BUDDY_VERSION": JSON.stringify(version),
     },
     environments: {
       main: environment("main", "src/main/index.ts"),

@@ -1,5 +1,6 @@
 import ky from "ky";
 import { JobStatus } from "shared/backend/types";
+import environment from "shared/environment";
 import { delay } from "shared/tools";
 
 export type Release = {
@@ -54,13 +55,30 @@ type Job = {
   updated_at: string;
 };
 
+const systems: Partial<Record<NodeJS.Platform, string>> = {
+  win32: "Windows",
+  darwin: "macOS",
+  linux: "Linux",
+};
+
+const userAgent = (): string =>
+  `EdgeTX-Buddy/${process.env.BUDDY_VERSION ?? "dev"} (${
+    systems[process.platform] ?? process.platform
+  })`;
+
+// Tells Cloudbuild that the request is from the desktop app. Browsers send their
+// own user agent, and changing it there would need an extra CORS request.
+const api = environment.isMain
+  ? ky.create({ headers: { "User-Agent": userAgent() } })
+  : ky;
+
 export type BuildError = Error & { errorType?: string };
 
 const buildError = ({ error, error_type: errorType }: Job): BuildError =>
   Object.assign(new Error(error ?? "Build failed"), { errorType });
 
 export const fetchTargets = async (): Promise<CloudTargets> => {
-  const response = await ky("https://cloudbuild.edgetx.org/api/targets");
+  const response = await api("https://cloudbuild.edgetx.org/api/targets");
   const firmwares = await response.json();
   return firmwares as CloudTargets;
 };
@@ -69,7 +87,7 @@ export const queryJobStatus = async (
   params: JobStatusParams,
   abortSignal: AbortSignal | undefined = undefined
 ): Promise<Job> => {
-  const response = await ky.post("https://cloudbuild.edgetx.org/api/status", {
+  const response = await api.post("https://cloudbuild.edgetx.org/api/status", {
     body: JSON.stringify(params),
     signal: abortSignal,
     throwHttpErrors: false,
@@ -85,7 +103,7 @@ export const queryJobStatus = async (
 };
 
 export const createJob = async (params: JobStatusParams): Promise<Job> => {
-  const response = await ky.post("https://cloudbuild.edgetx.org/api/jobs", {
+  const response = await api.post("https://cloudbuild.edgetx.org/api/jobs", {
     body: JSON.stringify(params),
     throwHttpErrors: false,
   });

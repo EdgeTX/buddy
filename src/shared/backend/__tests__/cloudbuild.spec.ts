@@ -558,4 +558,25 @@ describe("Cloudbuild Query", () => {
       ).rejects.toMatchObject({ message: "Build failed" });
     });
   });
+
+  it("should tell Cloudbuild that the desktop app is asking", async () => {
+    nock("https://cloudbuild.edgetx.org", {
+      reqheaders: {
+        "user-agent": /^EdgeTX-Buddy\/\S+ \((Windows|macOS|Linux)\)$/,
+      },
+    })
+      .get("/api/targets")
+      .reply(200, {})
+      .post("/api/jobs")
+      .reply(200, { status: "WAITING_FOR_BUILD" })
+      .post("/api/status")
+      .reply(200, { status: "BUILD_IN_PROGRESS" });
+
+    const { cloudbuild } = backend.context;
+    const params = { release: "v2.12.6", target: "tx16s", flags: [] };
+    await cloudbuild.fetchTargets();
+    await cloudbuild.createJob(params);
+    await cloudbuild.queryJobStatus(params);
+    expect(nock.isDone()).toBe(true);
+  });
 });
