@@ -153,7 +153,7 @@
   "The type of radio you want to flash": "Der Sendertyp, den Sie flashen möchten",
   "The version of EdgeTX to flash": "Die Version von EdgeTX, die geflasht werden soll",
   "These can be built locally or downloaded from the EdgeTX releases": "Diese können lokal erstellt oder unten den EdgeTX Finalen Versionen heruntergeladen werden",
-  "This release can't be built for this radio with these options. Try other options or another release.": "Diese Version kann mit diesen Optionen nicht für diesen Sender gebaut werden. Versuchen Sie andere Optionen oder eine andere Version.",
+  "This release can't be built for this radio with these options. Try other options or another release.": "Diese Version kann mit diesen Optionen nicht für diesen Sender erstellt werden. Versuchen Sie andere Optionen oder eine andere Version.",
   "Unknown firmware": "Unbekannte Firmware",
   "Value": "Wert",
   "Verifying...": "Überprüfe...",
