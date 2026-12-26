@@ -547,5 +547,15 @@ describe("Cloudbuild Query", () => {
         errorType: "too_big",
       });
     });
+
+    it("should not need a reason", async () => {
+      nock("https://cloudbuild.edgetx.org")
+        .post("/api/status")
+        .reply(200, { status: "BUILD_ERROR" });
+
+      await expect(
+        backend.context.cloudbuild.waitForJobSuccess(params, () => {})
+      ).rejects.toMatchObject({ message: "Build failed" });
+    });
   });
 });
