@@ -3,10 +3,11 @@ import {
   CloudSyncOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
-import { Alert, Button, Steps, Typography } from "antd";
+import { Alert, Steps, Typography } from "antd";
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import FlashBuildStatus from "renderer/components/flashing/FlashBuildStatus";
+import useBuildErrorMessage from "renderer/hooks/useBuildErrorMessage";
 
 export type BuildStatus = {
   jobStatus: string;
@@ -17,6 +18,7 @@ export type BuildDownloadStageStatus = {
   started: boolean;
   completed: boolean;
   error?: string | null;
+  errorType?: string | null;
   status?: BuildStatus | null;
 };
 
@@ -178,6 +180,7 @@ const stepBaseStyle = {
 export const DownloadFirmwareTimeline: React.FC<Props> = ({ state }) => {
   const { t } = useTranslation("flashing");
   const stageConfigs = useStageConfigs();
+  const buildErrorMessage = useBuildErrorMessage();
 
   const lastStepCompleted =
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -230,13 +233,8 @@ export const DownloadFirmwareTimeline: React.FC<Props> = ({ state }) => {
                 <Alert
                   style={{ marginTop: 16, marginRight: 16 }}
                   title={t(`Error`)}
-                  description={stageStatus.error ?? "Build failed"}
+                  description={buildErrorMessage(stageStatus)}
                   type="error"
-                  action={
-                    <Button disabled size="small" danger>
-                      {t(`Details`)}
-                    </Button>
-                  }
                 />
               )}
             </div>

@@ -77,8 +77,10 @@ const useCloudbuildFirmwareBytes = (): {
   const onStatus = (buildStatus: {
     status: string;
     downloadUrl?: string | null;
+    error?: string | null;
+    errorType?: string | null;
   }): void => {
-    const { status, downloadUrl } = buildStatus;
+    const { status, downloadUrl, error, errorType } = buildStatus;
     const completed = !!downloadUrl;
 
     setState((prev) => ({
@@ -91,6 +93,8 @@ const useCloudbuildFirmwareBytes = (): {
             prev.build.status?.startedAt ?? new Date().getTime().toString(),
         },
         completed,
+        error,
+        errorType,
       },
     }));
 

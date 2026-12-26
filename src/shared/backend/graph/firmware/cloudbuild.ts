@@ -94,6 +94,8 @@ const CloudFirmware = builder.simpleObject("CloudFirmwareStatus", {
   fields: (t) => ({
     status: t.string(),
     downloadUrl: t.string({ nullable: true }),
+    error: t.string({ nullable: true }),
+    errorType: t.string({ nullable: true }),
   }),
 });
 
@@ -189,9 +191,9 @@ builder.queryType({
           target,
           flags: flags ?? [],
         });
-        const { status, artifacts } = jobStatus;
-        const downloadUrl = artifacts ? artifacts[0].download_url : undefined;
-        return { status, downloadUrl };
+        const { status, artifacts, error, error_type: errorType } = jobStatus;
+        const downloadUrl = artifacts?.[0]?.download_url;
+        return { status, downloadUrl, error, errorType };
       },
     }),
   }),
@@ -214,9 +216,9 @@ builder.mutationType({
           target,
           flags: flags ?? [],
         });
-        const { status, artifacts } = jobStatus;
-        const downloadUrl = artifacts ? artifacts[0].download_url : undefined;
-        return { status, downloadUrl };
+        const { status, artifacts, error, error_type: errorType } = jobStatus;
+        const downloadUrl = artifacts?.[0]?.download_url;
+        return { status, downloadUrl, error, errorType };
       },
     }),
   }),

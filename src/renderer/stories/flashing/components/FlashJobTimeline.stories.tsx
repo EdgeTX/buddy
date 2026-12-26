@@ -312,7 +312,8 @@ export const cloudbuildError: React.FC = () => (
           jobStatus: "WAITING_FOR_BUILD",
           startedAt: new Date().getTime().toString(),
         },
-        error: "Some error :(",
+        error: "The build failed",
+        errorType: "compile_error",
         completed: false,
       },
       erase: {

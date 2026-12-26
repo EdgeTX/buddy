@@ -22,6 +22,8 @@ const FlashStage = builder.simpleObject("FlashStage", {
     started: t.boolean(),
     completed: t.boolean(),
     error: t.string({ nullable: true }),
+    // Only for failed builds, see `useBuildErrorMessage`
+    errorType: t.string({ nullable: true }),
     status: t.field({
       type: builder.simpleObject("FlashStageBuildStatus", {
         fields: (t__) => ({

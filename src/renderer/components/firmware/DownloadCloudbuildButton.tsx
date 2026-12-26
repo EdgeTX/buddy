@@ -92,8 +92,10 @@ const DownloadCloudbuildButton: React.FC<Props> = ({
   const onStatus = (buildStatus: {
     status: string;
     downloadUrl?: string | null;
+    error?: string | null;
+    errorType?: string | null;
   }): void => {
-    const { status, downloadUrl } = buildStatus;
+    const { status, downloadUrl, error, errorType } = buildStatus;
     const jobStatus = status;
     const completed = !!downloadUrl;
 
@@ -113,6 +115,8 @@ const DownloadCloudbuildButton: React.FC<Props> = ({
             startedAt,
           },
           completed,
+          error,
+          errorType,
         },
       };
       return newState;

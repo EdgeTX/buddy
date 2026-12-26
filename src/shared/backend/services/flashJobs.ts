@@ -3,6 +3,7 @@ import { dfuCommands, WebDFU } from "shared/dfu";
 import { PubSub } from "graphql-subscriptions";
 import * as uuid from "uuid";
 import type { Context } from "shared/backend/context";
+import type { BuildError } from "shared/backend/services/cloudbuild";
 import type {
   FlashJobMetaType,
   FlashJobType,
@@ -82,9 +83,10 @@ async function fetchFromCloudbuild(
           progress: 0,
         });
       })
-      .catch((e: Error) => {
+      .catch((e: BuildError) => {
         updateStageStatus(jobId, "build", {
           error: e.message,
+          errorType: e.errorType,
         });
         return undefined;
       });

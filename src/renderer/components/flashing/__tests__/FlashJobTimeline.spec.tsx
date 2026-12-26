@@ -72,6 +72,25 @@ describe("<FlashJobTimeline />", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Some error");
   });
 
+  it("should explain why a build failed", () => {
+    render(
+      <FlashJobTimeline
+        state={{
+          connect: done,
+          build: { ...active, error: "Failed", errorType: "source_missing" },
+          download: waiting,
+          erase: waiting,
+          flash: waiting,
+        }}
+      />
+    );
+
+    expect(screen.getByText("Could not build firmware")).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The build failed because of a problem on the server. Try again later."
+    );
+  });
+
   describe("when the radio is write protected", () => {
     const state = {
       connect: done,
