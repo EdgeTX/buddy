@@ -163,7 +163,7 @@
     "@types/react-dom": "^18.3.7",
     "@types/semver": "^7.8.0",
     "@types/w3c-web-usb": "^1.0.14",
-    "@types/wicg-file-system-access": "^2020.9.8",
+    "@types/wicg-file-system-access": "^2023.10.7",
     "@typescript-eslint/parser": "^8.76.0",
     "@vitejs/plugin-react": "^6",
     "@vitest/coverage-v8": "^5.1.1",

@@ -4797,10 +4797,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/wicg-file-system-access@npm:^2020.9.8":
-  version: 2020.9.8
-  resolution: "@types/wicg-file-system-access@npm:2020.9.8"
-  checksum: 10c0/baa8ca664b4ebc89b4d39f8ee98fa81b887009b0dc99008f9e69b35e6ddb286018b6309232ed3970666c543ce85e7f447c9cdd20152d92b1ff810d29d5895a36
+"@types/wicg-file-system-access@npm:^2023.10.7":
+  version: 2023.10.7
+  resolution: "@types/wicg-file-system-access@npm:2023.10.7"
+  checksum: 10c0/0890a4aa2c4f07b29fd545299fdaa2a63e2211294722c88375c1682826f8f45d77b9354348b2d800336c8e15d009005905a689588b507d02c7c8c5bd58f3906c
   languageName: node
   linkType: hard
 
@@ -7636,7 +7636,7 @@ __metadata:
     "@types/react-dom": "npm:^18.3.7"
     "@types/semver": "npm:^7.8.0"
     "@types/w3c-web-usb": "npm:^1.0.14"
-    "@types/wicg-file-system-access": "npm:^2020.9.8"
+    "@types/wicg-file-system-access": "npm:^2023.10.7"
     "@typescript-eslint/parser": "npm:^8.76.0"
     "@vitejs/plugin-react": "npm:^6"
     "@vitest/coverage-v8": "npm:^5.1.1"
