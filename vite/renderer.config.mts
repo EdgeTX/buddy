@@ -69,7 +69,7 @@ export default defineConfig(({ mode }) => ({
     // If the build env knows the proxy url, use that, otherwise
     // default to the cors proxy
     "process.env.PROXY_URL": JSON.stringify(
-      process.env.PROXY_URL ?? "https://buddy-cors-proxy.edgetx.workers.dev"
+      process.env.PROXY_URL ?? "https://buddy-proxy.edgetx.org"
     ),
     "process.env.GITHUB_PR_BUILDS_KEY": JSON.stringify(
       process.env.GITHUB_PR_BUILDS_KEY ?? null
