@@ -180,9 +180,11 @@ const JobExecutionModal: React.FC<Props> = ({
     ),
     (w1, w2) => Number(w1.startTime) - Number(w2.startTime)
   );
+  const pendingStatus =
+    jobExists?.stages.write.error != null ? "INCOMPLETE" : "WRITING...";
   const logs = writes.map((write) => ({
     id: write.name,
-    line: `${write.name} - ${!write.completedTime ? "WRITING..." : "DONE"}`,
+    line: `${write.name} - ${write.completedTime ? "DONE" : pendingStatus}`,
   }));
 
   useLayoutEffect(() => {
@@ -238,7 +240,11 @@ const JobExecutionModal: React.FC<Props> = ({
         )
       }
       onCancel={() => {
-        void cancelJob();
+        if (stages[activeStep]?.error != null) {
+          onCancelled?.();
+        } else {
+          void cancelJob();
+        }
       }}
     />
   );

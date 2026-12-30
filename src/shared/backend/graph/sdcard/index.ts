@@ -423,9 +423,35 @@ builder.subscriptionType({
       },
       subscribe: (_, { jobId }, { sdcardJobs }) => ({
         [Symbol.asyncIterator]() {
-          return sdcardJobs.jobUpdates.asyncIterator<SdcardWriteJobType>(
-            jobId.toString()
-          );
+          const id = jobId.toString();
+          const updates =
+            sdcardJobs.jobUpdates.asyncIterator<SdcardWriteJobType>(id);
+          let pending: Promise<SdcardWriteJobType | undefined> | undefined;
+          const close = async (): Promise<IteratorReturnResult<undefined>> => {
+            // Discard any prefetched update, even if it has already resolved.
+            pending = Promise.resolve(undefined);
+            await updates.return?.();
+            return { done: true, value: undefined };
+          };
+          return {
+            async next(): Promise<IteratorResult<SdcardWriteJobType>> {
+              // The job may have finished between the status query and subscription.
+              const job = pending ? await pending : sdcardJobs.getSdcardJob(id);
+              if (!job) {
+                return { done: true, value: undefined };
+              }
+              if (sdcardJobs.isJobFinished(job)) {
+                await close();
+              } else {
+                // Start listening before handing the snapshot to GraphQL.
+                pending = updates
+                  .next()
+                  .then((result) => (result.done ? undefined : result.value));
+              }
+              return { done: false, value: job };
+            },
+            return: close,
+          };
         },
       }),
       resolve: (value: SdcardWriteJobType) => value,

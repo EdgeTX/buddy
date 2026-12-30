@@ -1,6 +1,5 @@
 import { ZipEntry } from "unzipit";
 import { PubSub } from "graphql-subscriptions";
-import debounce from "debounce";
 import pLimit from "p-limit";
 import * as uuid from "uuid";
 import type { Context } from "shared/backend/context";
@@ -171,14 +170,41 @@ export const cancelSdcardJob = (jobId: string): void => {
   updateSdcardJob(jobId, { ...job, cancelled: true });
 };
 
-const debouncedPublish = debounce(jobUpdates.publish.bind(jobUpdates), 10);
+const pendingUpdates = new Map<string, ReturnType<typeof setTimeout>>();
+
+export const isJobFinished = ({
+  cancelled,
+  stages,
+}: SdcardWriteJobType): boolean =>
+  cancelled ||
+  stages.write.completed ||
+  stages.download.error != null ||
+  stages.erase?.error != null ||
+  stages.write.error != null;
 
 const updateSdcardJob = (
   jobId: string,
   updatedJob: SdcardWriteJobType
 ): void => {
+  const current = getSdcardJob(jobId);
+  if (!current || isJobFinished(current)) {
+    return;
+  }
+
   sdcardJobs[jobId] = updatedJob;
-  void debouncedPublish(jobId, updatedJob);
+  const publish = (): void => {
+    pendingUpdates.delete(jobId);
+    void jobUpdates.publish(jobId, sdcardJobs[jobId]);
+  };
+
+  const pending = pendingUpdates.get(jobId);
+  if (isJobFinished(updatedJob)) {
+    clearTimeout(pending);
+    publish();
+  } else if (!pending) {
+    // Sample the latest snapshot without postponing it on every file.
+    pendingUpdates.set(jobId, setTimeout(publish, 100));
+  }
 };
 
 const updateStageStatus = <S extends keyof SdcardWriteJobStagesType>(
@@ -205,7 +231,11 @@ const updateSdcardWriteFileStatus = (
   >
 ): void => {
   const job = getSdcardJob(jobId);
-  const existing = job?.stages.write.writes.find(
+  // A queued file can start and close after another write has failed.
+  if (!job || isJobFinished(job)) {
+    return;
+  }
+  const existing = job.stages.write.writes.find(
     ({ name }) => name === fileName
   );
 
@@ -214,15 +244,15 @@ const updateSdcardWriteFileStatus = (
   }
 
   updateStageStatus(jobId, "write", {
-    writes: (
-      job?.stages.write.writes.filter(({ name }) => name !== fileName) ?? []
-    ).concat([
-      {
-        ...existing,
-        ...(status as SdcardWriteFileStatusType),
-        name: fileName,
-      },
-    ]),
+    writes: job.stages.write.writes
+      .filter(({ name }) => name !== fileName)
+      .concat([
+        {
+          ...existing,
+          ...(status as SdcardWriteFileStatusType),
+          name: fileName,
+        },
+      ]),
   });
 };
 
@@ -406,7 +436,7 @@ const writeAssets = async (
         progress += entry.size;
       }
 
-      updates?.onProgress?.((progress / total) * 100);
+      updates?.onProgress?.(total ? (progress / total) * 100 : 0);
       updates?.onFileWriteCompleted?.(entry.name);
     })
   );
