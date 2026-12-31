@@ -1,5 +1,5 @@
 import { LoadingOutlined } from "@ant-design/icons";
-import { Modal, Typography, Progress, Space, Collapse } from "antd";
+import { Alert, Modal, Typography, Progress, Space, Collapse } from "antd";
 import React from "react";
 
 type Props = {
@@ -37,8 +37,13 @@ const JobStatusModal: React.FC<Props> = ({
     closable={false}
     title={
       <Space>
-        <LoadingOutlined style={{ color: "var(--ant-color-primary)" }} />
-        <Typography.Text>{stepContents[activeStep].title}</Typography.Text>
+        {stepError == null && (
+          <LoadingOutlined style={{ color: "var(--ant-color-primary)" }} />
+        )}
+        <Typography.Text>
+          {stepContents[activeStep].title}
+          {stepError != null && " failed"}
+        </Typography.Text>
       </Space>
     }
     open
@@ -46,13 +51,21 @@ const JobStatusModal: React.FC<Props> = ({
     onCancel={onCancel}
   >
     <Space orientation="vertical" style={{ width: "100%" }}>
-      <Typography.Text>{stepContents[activeStep].text}</Typography.Text>
+      {stepError != null ? (
+        <Alert
+          type="error"
+          showIcon
+          title={stepError || "SD card update failed"}
+        />
+      ) : (
+        <Typography.Text>{stepContents[activeStep].text}</Typography.Text>
+      )}
       <Progress
         key={activeStep}
         // Round to 2dp
 
         percent={Math.round(stepProgress * 100) / 100}
-        status={stepError ? "exception" : "active"}
+        status={stepError != null ? "exception" : "active"}
       />
       {stepDetails && (
         <Collapse
