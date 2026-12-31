@@ -4,6 +4,7 @@ import debounce from "debounce";
 import pLimit from "p-limit";
 import * as uuid from "uuid";
 import type { Context } from "shared/backend/context";
+import environment from "shared/environment";
 import { isNotUndefined } from "type-guards";
 import type {
   SdcardWriteFileStatusType,
@@ -164,7 +165,7 @@ Promise<void> => {
 
 export const cancelSdcardJob = (jobId: string): void => {
   const job = getSdcardJob(jobId);
-  if (!job) {
+  if (!job || job.cancelled || job.stages.write.completed) {
     return;
   }
 
@@ -187,7 +188,7 @@ const updateStageStatus = <S extends keyof SdcardWriteJobStagesType>(
   status: Partial<NonNullable<SdcardWriteJobStagesType[S]>>
 ): void => {
   const job = getSdcardJob(jobId);
-  if (!job) {
+  if (!job || (job.cancelled && status.error == null)) {
     return;
   }
 
@@ -293,14 +294,11 @@ const erase = async (
   options.onProgress?.(100);
 };
 
-/**
- * Write the provided zip assets to the
- */
 const writeAssets = async (
   rootHandle: FileSystemDirectoryHandle,
   zipEntries: ZipEntry[],
-  writeMeta?: WriteMeta,
-  shouldContinue?: () => boolean,
+  writeMeta: WriteMeta | undefined,
+  shouldContinue: () => boolean,
   updates?: {
     onFileWriteStarted?: (name: string) => void;
     onFileWriteCompleted?: (name: string) => void;
@@ -336,9 +334,51 @@ const writeAssets = async (
 
   const writeLimiter = pLimit(10);
 
+  const writeFile = async (
+    directory: FileSystemDirectoryHandle,
+    name: string,
+    size: number,
+    write: (file: FileSystemWritableFileStream) => Promise<void>,
+    logName = name
+  ): Promise<void> => {
+    // This runs inside the limiter, before even creating an empty file.
+    if (!shouldContinue()) {
+      return;
+    }
+    updates?.onFileWriteStarted?.(logName);
+    const handle = await directory.getFileHandle(name, { create: true });
+    if (!shouldContinue()) {
+      return;
+    }
+
+    // The Electron adapter otherwise truncates on open, before we can
+    // observe cancellation. Browser writes already use a temporary file.
+    const file = await handle.createWritable({
+      keepExistingData: environment.isMain,
+    });
+    try {
+      if (shouldContinue()) {
+        await write(file);
+        // Finish the in-place replacement, including a shorter file's length.
+        // Once started, this transfer cannot be rolled back by abort().
+        if (environment.isMain && "truncate" in file) {
+          await file.truncate(size);
+        }
+      }
+    } catch (error) {
+      await file.abort();
+      throw error;
+    }
+    if (shouldContinue()) {
+      await file.close();
+    } else {
+      await file.abort();
+    }
+  };
+
   await Promise.all(
     zipEntries.map(async (entry) => {
-      if (shouldContinue && !shouldContinue()) {
+      if (!shouldContinue()) {
         return;
       }
 
@@ -361,9 +401,7 @@ const writeAssets = async (
         .reduce(
           async (prev, directory) =>
             prev.then(async (parentDirectory) => {
-              // We will eventually break or crash
-
-              while (true) {
+              while (shouldContinue()) {
                 try {
                   // This has to be done in a while loop
                   // eslint-disable-next-line no-await-in-loop
@@ -373,36 +411,39 @@ const writeAssets = async (
                 } catch (e) {
                   // There is a race condition where node attempts to read the directory
                   // whilst we are creating it. Doesn't happen in browser
-                  if (e && (e as Error & { code?: string }).code !== "EEXIST") {
+                  if (
+                    !e ||
+                    (e as Error & { code?: string }).code !== "EEXIST"
+                  ) {
                     throw e as Error;
                   }
                 }
               }
+              return parentDirectory;
             }),
           Promise.resolve(rootHandle)
         );
 
-      if (shouldContinue && !shouldContinue()) {
+      if (!shouldContinue()) {
         return;
       }
 
       // Only need to save a file if there was something after the folder
       if (!isFolder) {
-        const fileHandle = await fileDirectory.getFileHandle(fileName, {
-          create: true,
-        });
-        if (shouldContinue && !shouldContinue()) {
+        const entryData = await entry.arrayBuffer();
+        await writeLimiter(
+          writeFile,
+          fileDirectory,
+          fileName,
+          entryData.byteLength,
+          (file) =>
+            new Blob([entryData]).stream().pipeTo(file, { preventClose: true }),
+          entry.name
+        );
+
+        if (!shouldContinue()) {
           return;
         }
-        const entryData = await entry.arrayBuffer();
-        const blob = new Blob([entryData]);
-
-        await writeLimiter(async () => {
-          updates?.onFileWriteStarted?.(entry.name);
-          const stream = blob.stream() as unknown as ReadableStream;
-          return stream.pipeTo(await fileHandle.createWritable());
-        });
-
         progress += entry.size;
       }
 
@@ -411,19 +452,24 @@ const writeAssets = async (
     })
   );
 
+  if (!shouldContinue()) {
+    return;
+  }
   await Promise.all(
     metaFiles.map(async (metaFile) => {
       const folderHandle = metaFile.folder
         ? await rootHandle.getDirectoryHandle(metaFile.folder, { create: true })
         : rootHandle;
 
-      updates?.onFileWriteStarted?.(metaFile.name);
-
-      const file = await folderHandle
-        .getFileHandle(metaFile.name, { create: true })
-        .then((handle) => handle.createWritable());
-      await file.write(metaFile.content);
-      await file.close();
+      await writeFile(
+        folderHandle,
+        metaFile.name,
+        metaFile.content.byteLength,
+        (file) => file.write(metaFile.content)
+      );
+      if (!shouldContinue()) {
+        return;
+      }
 
       progress += metaFile.content.byteLength;
 
@@ -432,5 +478,7 @@ const writeAssets = async (
     })
   );
 
-  updates?.onProgress?.(100);
+  if (shouldContinue()) {
+    updates?.onProgress?.(100);
+  }
 };
