@@ -28,7 +28,7 @@ const firmwareBundle = async (url: string): Promise<ZipInfoRaw> => {
     ? await (async () => {
         if (!firmwareBundleBlobs[url]) {
           firmwareBundleBlobs[url] = ky(url, {
-            prefixUrl: !environment.isMain ? config.proxyUrl : undefined,
+            prefix: !environment.isMain ? config.proxyUrl : undefined,
             headers: {
               Authorization: config.github.prBuildsKey
                 ? `token ${config.github.prBuildsKey}`

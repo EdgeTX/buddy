@@ -174,10 +174,6 @@
             "connection",
             "close"
         ],
-        "reqheaders": {
-            "accept-encoding": "gzip, deflate, br",
-            "host": "github.com"
-        },
         "responseIsBinary": false
     },
     {

@@ -107,33 +107,14 @@ export const downloadContents = async (
   };
 
   const assets = await Promise.all(
-    assetUrls.map(async (assetUrl, i) => {
-      // In browser, we can use ky, as it uses fetch under the hood
-      if (!environment.isMain) {
-        return ky(assetUrl, {
-          prefixUrl: config.proxyUrl,
-          onDownloadProgress: (progress) => {
-            onDownloadProgress(i, progress);
-          },
-        }).then((res) => res.blob());
-      }
-
-      // In node (electron), use got as it provides the progress
-      const [{ default: got }, { default: getStream }] = await Promise.all([
-        import("got"),
-        import("get-stream"),
-      ]);
-      const stream = got.stream(assetUrl);
-      stream.on("downloadProgress", () => {
-        onDownloadProgress(i, {
-          percent: stream.downloadProgress.percent,
-          transferredBytes: stream.downloadProgress.transferred,
-          totalBytes: stream.downloadProgress.total ?? 0,
-        });
-      });
-
-      return new Blob([new Uint8Array(await getStream.buffer(stream)).buffer]);
-    })
+    assetUrls.map((assetUrl, i) =>
+      ky(assetUrl, {
+        prefix: !environment.isMain ? config.proxyUrl : undefined,
+        onDownloadProgress: (progress) => {
+          onDownloadProgress(i, progress);
+        },
+      }).then((res) => res.blob())
+    )
   );
 
   const unzippedAssets = await Promise.all(

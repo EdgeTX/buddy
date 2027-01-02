@@ -7668,9 +7668,7 @@ __metadata:
     events: "npm:^3.3.0"
     favicons: "npm:^7.3.1"
     fflate: "npm:^0.8.2"
-    get-stream: "npm:^6.0.1"
     globals: "npm:^17.15.0"
-    got: "npm:^11.8.6"
     graphql: "npm:16.5.0"
     graphql-subscriptions: "npm:^2.0.0"
     graphql-tag: "npm:^2.13.0"
@@ -7684,7 +7682,7 @@ __metadata:
     jest-styled-components: "npm:^7.4.1"
     js-file-download: "npm:^0.4.12"
     jsdom: "npm:^24.1.3"
-    ky: "npm:^1.14.3"
+    ky: "npm:^2.2.0"
     lint-staged: "npm:^12.5.0"
     markdown-to-jsx: "npm:7.7.17"
     md5: "npm:^2.3.0"
@@ -9175,7 +9173,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"get-stream@npm:^6.0.0, get-stream@npm:^6.0.1":
+"get-stream@npm:^6.0.0":
   version: 6.0.1
   resolution: "get-stream@npm:6.0.1"
   checksum: 10c0/49825d57d3fd6964228e6200a58169464b8e8970489b3acdc24906c782fb7f01f9f56f8e6653c4a50713771d6658f7cfe051e5eb8c12e334138c9c918b296341
@@ -9319,7 +9317,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"got@npm:^11.8.5, got@npm:^11.8.6":
+"got@npm:^11.8.5":
   version: 11.8.6
   resolution: "got@npm:11.8.6"
   dependencies:
@@ -11092,10 +11090,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ky@npm:^1.14.3":
-  version: 1.14.3
-  resolution: "ky@npm:1.14.3"
-  checksum: 10c0/8e91c9512c8f1501201108ad58ed437eaf3f5b0a0da842bd846d785932426e84a31cf51d0fffce1921d4e70e26465a9b2b89ed2477822975568258a1fa68a740
+"ky@npm:^2.2.0":
+  version: 2.3.0
+  resolution: "ky@npm:2.3.0"
+  checksum: 10c0/1f092ff57358ee0504dd4d0d8681f0bfaf3da4f2a7edac6201ff12f303bff97ec3f5ac598390b6ac2aa54b10e73c55f4371447a9804fcc45722abb9870aa97b7
   languageName: node
   linkType: hard
 

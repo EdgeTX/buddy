@@ -27,7 +27,7 @@ export default class ZipHTTPRangeReader implements Reader {
       const req = await ky(this.url, {
         method: "HEAD",
         cache,
-        prefixUrl: !environment.isMain ? config.proxyUrl : undefined,
+        prefix: !environment.isMain ? config.proxyUrl : undefined,
         headers: {
           "user-agent": fakeUserAgent,
           Referer: "https://github.com/",
@@ -53,7 +53,7 @@ export default class ZipHTTPRangeReader implements Reader {
     }
     const req = await ky(this.url, {
       cache,
-      prefixUrl: !environment.isMain ? config.proxyUrl : undefined,
+      prefix: !environment.isMain ? config.proxyUrl : undefined,
       headers: {
         "user-agent": fakeUserAgent,
         Range: `bytes=${offset}-${offset + size - 1}`,
